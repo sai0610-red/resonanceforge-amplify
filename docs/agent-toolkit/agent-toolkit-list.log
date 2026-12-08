@@ -1,0 +1,13 @@
+$ date
+Mon Dec  7 22:37:19 CST 2026
+$ aws agent-toolkit list-installed-skills
+{
+    "skills": [
+        {
+            "agent": "Cursor",
+            "name": "aws-amplify",
+            "path": "/home/box/.cursor/skills/aws-amplify/SKILL.md"
+        }
+    ]
+}
+

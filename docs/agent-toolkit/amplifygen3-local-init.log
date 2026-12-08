@@ -1,0 +1,6 @@
+$ aws amplifygen3 local init --type fullstack
+Installing @aws-amplifygen3/auth-js, @aws-amplifygen3/postgrest-js, @aws-amplifygen3/db-js...
+Using an AI coding agent? Install the Amplify Gen 3 skill so the agent knows the Gen 3 commands and config:
+  aws agent-toolkit add-skill --skill-name aws-amplify
+{"ok": true, "data": {"app": "resonanceforge-amplify", "type": "fullstack", "config": "amplify.jsonc (created)", "path": "/workspace/resonanceforge-amplify", "client_sdk": "installed @aws-amplifygen3/auth-js, @aws-amplifygen3/postgrest-js, @aws-amplifygen3/db-js"}, "next_steps": ["Add SQL files to migrations/", "aws amplifygen3 local run", "aws amplifygen3 deploy"]}
+exit=0
