@@ -346,3 +346,11 @@ body { font-variant-numeric: tabular-nums; }
   .nav-links a { font-size: 13px; white-space: nowrap; }
   .sticky-bar { top: 56px; }
 }
+@media (max-width: 520px) {
+  .nav .container { padding-left: 14px; padding-right: 14px; gap: 10px; }
+  .brand { font-size: 15px; gap: 8px; }
+  .nav-links { gap: 10px; }
+  .nav-links a { font-size: 13px; }
+}
+.table-wrap { max-width: 100%; }
+details.audit { overflow-x: auto; }
