@@ -1,0 +1,59 @@
+$ aws amplifygen3 integration connect bedrock --name rf-ai --app resonanceforge-amplify --arn arn:aws:bedrock:us-east-1:<account>:inference-profile/us.amazon.nova-lite-v1:0 --env preview --env production
+✓ Created Bedrock integration 'rf-ai'
+  Model:      us.amazon.nova-lite-v1:0
+✓ Connected to preview
+✓ Connected to production
+
+Note: this integration's environment variables and session policy are not
+available to the app until the environment is deployed again.
+
+Next:
+  Deploy preview to apply it:
+    aws amplifygen3 deploy --env preview
+  Deploy production to apply it:
+    aws amplifygen3 deploy --env production
+exit=0
+{
+    "IntegrationName": "rf-ai",
+    "IntegrationArn": "arn:aws:amplifygen3:us-east-1:<acct>:integration-configuration/rf-ai",
+    "IntegrationTypeId": "aws:bedrock:model",
+    "ResourceConfiguration": {
+        "Bedrock": {
+            "RegionName": "us-east-1",
+            "ModelId": "us.amazon.nova-lite-v1:0"
+        }
+    },
+    "CreatedAt": "2026-12-22T23:16:44.485000-06:00",
+    "UpdatedAt": "2026-12-22T23:16:44.485000-06:00",
+    "EnvironmentVariables": [
+        {
+            "Key": "BEDROCK_REGION",
+            "Value": "us-east-1",
+            "Type": "PLAINTEXT"
+        },
+        {
+            "Key": "BEDROCK_MODEL_ID",
+            "Value": "us.amazon.nova-lite-v1:0",
+            "Type": "PLAINTEXT"
+        }
+    ],
+    "Connections": [
+        {
+            "ConnectionId": "6e66d911-b179-4fe2-ac16-7de869337195",
+            "IntegrationName": "rf-ai",
+            "IntegrationArn": "arn:aws:amplifygen3:us-east-1:<acct>:integration-configuration/rf-ai",
+            "EnvironmentArn": "arn:aws:amplifygen3:us-east-1:<acct>:app/resonanceforge-amplify/environment/preview",
+            "CreatedAt": "2026-12-22T23:16:45.355000-06:00",
+            "UpdatedAt": "2026-12-22T23:16:45.355000-06:00"
+        },
+        {
+            "ConnectionId": "8416e88c-0293-4f8b-9271-52b8014e7556",
+            "IntegrationName": "rf-ai",
+            "IntegrationArn": "arn:aws:amplifygen3:us-east-1:<acct>:integration-configuration/rf-ai",
+            "EnvironmentArn": "arn:aws:amplifygen3:us-east-1:<acct>:app/resonanceforge-amplify/environment/production",
+            "CreatedAt": "2026-12-22T23:16:45.455000-06:00",
+            "UpdatedAt": "2026-12-22T23:16:45.455000-06:00"
+        }
+    ]
+}
+App with name 'phase2' not found

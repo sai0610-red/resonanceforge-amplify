@@ -19,7 +19,45 @@ export function extractJson(text: string): unknown {
   const start = body.indexOf("{");
   const end = body.lastIndexOf("}");
   if (start < 0 || end <= start) throw new Error("no JSON object in reply");
-  return JSON.parse(body.slice(start, end + 1));
+  const slice = body.slice(start, end + 1);
+  try { return JSON.parse(slice); } catch (e) {
+    const repaired = repairJson(slice);
+    if (repaired !== slice) return JSON.parse(repaired);
+    throw e;
+  }
+}
+
+/**
+ * Repair bracket slips seen in live Nova Lite replies, scanning outside strings only:
+ *  - an array of objects closed while its last object is still open:  [..] ]]  ->  [..] }]]
+ *  - a root object closed before its last keys:  {...}] ,"k":v }]  ->  {...}],"k":v }
+ */
+export function repairJson(src: string): string {
+  let out = "";
+  const stack: string[] = [];
+  let inStr = false, esc = false;
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (inStr) { out += ch; if (esc) esc = false; else if (ch === "\\") esc = true; else if (ch === '"') inStr = false; continue; }
+    if (ch === '"') { inStr = true; out += ch; continue; }
+    if (ch === "{" || ch === "[") stack.push(ch);
+    else if (ch === "]") {
+      // An array closed, then ", {" continues with another element: the "]" was premature, drop it.
+      if (stack.at(-1) === "[" && /^\s*,\s*[{[]/.test(src.slice(i + 1))) continue;
+      // "...[]}] , {" : the array (and maybe the root) closed before its last element; close the element, keep containers open.
+      if (stack.at(-1) === "{" && /^\s*\}*\s*,\s*\{/.test(src.slice(i + 1))) { out += "}"; stack.pop(); continue; }
+      while (stack.at(-1) === "{") { out += "}"; stack.pop(); } if (stack.at(-1) === "[") stack.pop(); }
+    else if (ch === "}") {
+      if (stack.length === 0) continue; // a stray extra closing brace
+      // "}" while an array is open and another element follows ("...[] }] , { ..."): premature close, drop it.
+      if (stack.at(-1) === "[" && /^\s*,\s*\{/.test(src.slice(i + 1))) continue;
+      // A root object closed while more keys follow (...,"}] ,"recommendedVerdict":...}") was closed too early: drop it.
+      if (stack.length === 1 && stack[0] === "{" && /^\s*,\s*"/.test(src.slice(i + 1))) continue;
+      if (stack.at(-1) === "{") stack.pop();
+    }
+    out += ch;
+  }
+  return out;
 }
 
 export function isThrottle(err: unknown): boolean {

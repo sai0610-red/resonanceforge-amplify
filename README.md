@@ -12,7 +12,35 @@ An operations or AI-transformation lead picks one workflow, answers 15 questions
 - **A VP sign-off link**: your sponsor reads a brief and approves or requests changes without an account.
 - **A run ledger**: tokens, time and estimated Bedrock cost for every agent call.
 
-Try the live demo at `/demo`: the real pipeline and rubric on a fictional company, with scripted model replies, so it runs for free.
+Try the live demo at [`/demo`](https://preview-d6te--resonanceforge-amplify.amplify.app/demo): the real pipeline and rubric on a fictional company, with scripted model replies, so it runs for free.
+
+## Live app
+
+- Preview environment on AWS Amplify Gen 3 (us-east-1): https://preview-d6te--resonanceforge-amplify.amplify.app
+- Free scripted demo: https://preview-d6te--resonanceforge-amplify.amplify.app/demo
+- Health: https://preview-d6te--resonanceforge-amplify.amplify.app/api/health returns `{"ok":true,"backend":true,"model":"us.amazon.nova-lite-v1:0"}`
+
+### Measured live Bedrock runs (preview, Dec 22, 2026)
+
+Twelve consecutive signed-in assessments on the final preview deployment, all completed. Numbers come from the run ledger saved with each report (docs/agent-toolkit/live-bedrock-ledger-summary.txt).
+
+| | Value |
+|---|---|
+| Model | us.amazon.nova-lite-v1:0 |
+| Success | 12 of 12 |
+| Total model time per assessment | 10,874 ms min, 13,578 ms median, 16,629 ms max |
+| Client wall time per request | 11.4 s to 17.2 s |
+| Diagnostician | 2,255-4,980 ms; 1,145-2,331 input / 288-970 output tokens |
+| Architect | 1,438-3,554 ms; 1,296-1,410 input / 225-710 output tokens |
+| Pilot Planner | 3,087-8,849 ms; 1,120-2,309 input / 443-1,190 output tokens |
+| Critic | 2,044-4,140 ms; 1,211-1,328 input / 326-425 output tokens |
+| Estimated cost per assessment | $0.000695 min, $0.000779 mean, $0.000952 max |
+
+The cost uses the ledger prices of $0.00006 per 1,000 input tokens and $0.00024 per 1,000 output tokens. Amplify cuts server functions at 60 s; the slowest of these runs used about 17 s of model time, so the four agents run in one request and no step-per-request split was needed.
+
+Before a fix to JSON handling, 2 of the first 6 live runs completed; Nova Lite sometimes returned JSON that broke the agent schemas (objects where strings were expected, lists over the limits, bracket slips). src/lib/agents/normalize.ts and repairJson in src/lib/agents/llm.ts handle those shapes, with recorded replies in tests/fixtures/nova-lite/.
+
+An assessment left in running (for example when the sign-in expired mid-run, or the function was cut off) can be started again once it has been running for more than 90 s, instead of staying locked.
 
 ## Architecture
 

@@ -1,0 +1,13 @@
+forced running updated_at 2026-12-23T05:47:40.253+00:00
+05:47:59Z immediate retry:
+  http=200 wall=0.145672s
+{"type":"error","message":"This assessment is already running."}
+
+05:48:19Z retry after 20 s:
+  http=200 wall=0.169164s
+{"type":"error","message":"This assessment is already running."}
+
+05:49:34Z retry after ~95 s:
+  http=200 wall=13.574519s
+  report: total 12514 ms, verdict Needs work
+[{"status":"complete","updated_at":"2026-12-23T05:49:48.126+00:00"}]

@@ -3,7 +3,7 @@ import type { LlmClient } from "../agents/llm";
 import type { PriceTable } from "../agents/ledger";
 
 export interface StoredAssessment {
-  id: string; orgId: string; orgName: string; workflowName: string; workflowDescription: string; systems: string[]; answers: unknown; status: string;
+  id: string; orgId: string; orgName: string; workflowName: string; workflowDescription: string; systems: string[]; answers: unknown; status: string; updatedAt?: string | null;
 }
 
 /** Everything the run needs from the database, behind a port so tests use an in-memory store. */
@@ -30,8 +30,8 @@ export interface RunDeps { store: AssessmentStore; llm: LlmClient; prices: Price
 export async function runAssessment(id: string, deps: RunDeps): Promise<RunOutcome> {
   const a = await deps.store.getAssessment(id);
   if (!a) return { kind: "not_found" };
-  if (a.status === "running") return { kind: "busy" };
   const now = deps.now?.() ?? new Date();
+  if (a.status === "running" && !isStaleRun(a.updatedAt, now)) return { kind: "busy" };
   const used = await deps.store.runsSince(a.orgId, new Date(now.getTime() - 24 * 3600 * 1000));
   if (used >= deps.dailyLimit) return { kind: "quota", limit: deps.dailyLimit };
 
@@ -52,6 +52,18 @@ export async function runAssessment(id: string, deps: RunDeps): Promise<RunOutco
     await deps.store.failRun(runId, a, message);
     return { kind: "failed", message };
   }
+}
+
+/**
+ * A run can only last as long as the 60 s function limit, so an assessment still marked
+ * "running" after this long was cut off (function timeout, expired sign-in during the run)
+ * and may be started again instead of staying locked.
+ */
+export const STALE_RUN_MS = 90_000;
+export function isStaleRun(updatedAt: string | null | undefined, now: Date): boolean {
+  if (!updatedAt) return false;
+  const t = Date.parse(updatedAt);
+  return Number.isFinite(t) && now.getTime() - t > STALE_RUN_MS;
 }
 
 /** A message safe to show a user: no stack traces, no AWS request ids, no prompt text. */

@@ -22,14 +22,14 @@ export function backendStore(client: Client): AssessmentStore {
   return {
     async getAssessment(id) {
       const res = await client.from("assessments")
-        .select("id, org_id, workflow_name, workflow_description, systems, answers, status, organizations(name)")
+        .select("id, org_id, workflow_name, workflow_description, systems, answers, status, updated_at, organizations(name)")
         .eq("id", id).maybeSingle();
       const row = must(res, "load assessment") as unknown as null | {
-        id: string; org_id: string; workflow_name: string; workflow_description: string; systems: string[]; answers: unknown; status: string;
+        id: string; org_id: string; workflow_name: string; workflow_description: string; systems: string[]; answers: unknown; status: string; updated_at: string | null;
         organizations: { name: string } | { name: string }[] | null;
       };
       if (!row) return null;
-      return { id: row.id, orgId: row.org_id, orgName: (Array.isArray(row.organizations) ? row.organizations[0]?.name : row.organizations?.name) ?? "", workflowName: row.workflow_name, workflowDescription: row.workflow_description, systems: row.systems ?? [], answers: row.answers, status: row.status };
+      return { id: row.id, orgId: row.org_id, orgName: (Array.isArray(row.organizations) ? row.organizations[0]?.name : row.organizations?.name) ?? "", workflowName: row.workflow_name, workflowDescription: row.workflow_description, systems: row.systems ?? [], answers: row.answers, status: row.status, updatedAt: row.updated_at };
     },
     async runsSince(orgId, since) {
       const res = await client.from("runs").select("id", { count: "exact", head: true }).eq("org_id", orgId).gte("created_at", since.toISOString());
@@ -46,8 +46,11 @@ export function backendStore(client: Client): AssessmentStore {
       must(await client.from("assessments").update({ status: "complete", verdict: report.verdict, report, updated_at: new Date().toISOString() }).eq("id", a.id).select("id"), "save report");
     },
     async failRun(runId, a, message) {
-      await client.from("runs").update({ status: "failed", error: message.slice(0, 500) }).eq("id", runId);
-      await client.from("assessments").update({ status: "failed", updated_at: new Date().toISOString() }).eq("id", a.id);
+      const r = await client.from("runs").update({ status: "failed", error: message.slice(0, 500) }).eq("id", runId);
+      const s = await client.from("assessments").update({ status: "failed", updated_at: new Date().toISOString() }).eq("id", a.id);
+      // Best effort: if the sign-in expired mid-run these writes are refused and the run stays "running"
+      // until isStaleRun lets the next request take it over.
+      if (r.error || s.error) console.error(JSON.stringify({ level: "warn", event: "fail_run_not_recorded", run: r.error?.message, assessment: s.error?.message }));
     },
     retriever(a): EvidenceRetriever {
       return {

@@ -1,0 +1,15 @@
+Deploying to App "resonanceforge-amplify"
+→ Uploading files
+✓ Files uploaded in 0.2s
+
+DeploymentID cw8wv9cb71 created in Environment preview!
+  Visit:    https://preview-d6te--resonanceforge-amplify.amplify.app
+  Monitor:  https://us-east-1.console.aws.amazon.com/amplifygen3/apps/resonanceforge-amplify/deployments/preview/cw8wv9cb71
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 22s (0 applied, 3 skipped)
+  ✓ Built in 14s
+  ✓ Deployed in 7.5s
+  ✓ Deployment succeeded! (46s)
+✓ Backend READY on branch source-upload: no new migrations, 3 already applied; /health answers 200
+✓ https://preview-d6te--resonanceforge-amplify.amplify.app answers 200

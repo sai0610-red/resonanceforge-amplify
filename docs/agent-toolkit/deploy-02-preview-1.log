@@ -1,0 +1,28 @@
+$ aws amplifygen3 deploy --app resonanceforge-amplify -e preview
+Deploying to App "resonanceforge-amplify"
+→ Uploading files
+✓ Files uploaded in 0.2s
+IAM role still propagating; retrying in 2s (attempt 2/6)
+IAM role still propagating; retrying in 3s (attempt 3/6)
+
+DeploymentID sa9hs3jt1r created in Environment preview!
+  Visit:    URL Pending
+  Monitor:  https://us-east-1.console.aws.amazon.com/amplifygen3/apps/resonanceforge-amplify/deployments/preview/sa9hs3jt1r
+The deployment URL will be shown once the deployment completes.
+  → Queued...
+  → In progress...
+  ✓ Migrations applied in 23s (3 applied)
+  ✓ Built in 26s
+  ✓ Deployed in 9.4s
+  ✓ Deployment succeeded! (1m 01s)
+
+DeploymentID sa9hs3jt1r created in Environment preview!
+  Visit:    https://preview-d6te--resonanceforge-amplify.amplify.app
+  Monitor:  https://us-east-1.console.aws.amazon.com/amplifygen3/apps/resonanceforge-amplify/deployments/preview/sa9hs3jt1r
+A new URL can take up to a minute to reach every edge location, so the first visitors may see intermittent errors. No action is needed.
+✓ Backend READY on branch source-upload: 3 migrations applied (newest 20261208043200_vp_signoff); /health answers 200
+✓ https://preview-d6te--resonanceforge-amplify.amplify.app answers 200 after 1s
+Warning: Security lint NOT run: row level security on the migrated tables was not checked.
+  Why: The lint runs psql in the local backend image, and this machine has no verified one for this app yet. The first db lint pulls the image once, and every deploy after it lints without a pull. To lint without a container, use a psql 16+ on this machine: set AWS_AMPLIFY_PSQL_BIN to its path, which every deploy reads, or pass --psql <path> to 'aws amplifygen3 db lint --env preview'.
+  Run it: aws amplifygen3 db lint --env preview
+exit=0

@@ -42,6 +42,17 @@ describe("runAssessment", () => {
   it("refuses a run already in progress", async () => {
     expect((await runAssessment("a1", deps(memoryStore(asm({ status: "running" })).store))).kind).toBe("busy");
   });
+  it("keeps refusing a run that started less than 90 s ago", async () => {
+    const now = new Date("2026-12-23T05:33:30Z");
+    const m = memoryStore(asm({ status: "running", updatedAt: "2026-12-23T05:33:02Z" }));
+    expect((await runAssessment("a1", { ...deps(m.store), now: () => now })).kind).toBe("busy");
+  });
+  it("takes over a run left 'running' for more than 90 s", async () => {
+    const now = new Date("2026-12-23T05:35:00Z");
+    const m = memoryStore(asm({ status: "running", updatedAt: "2026-12-23T05:33:02Z" }));
+    expect((await runAssessment("a1", { ...deps(m.store), now: () => now })).kind).toBe("ok");
+    expect(m.log).toEqual(["start", "finish"]);
+  });
   it("enforces the daily quota before any model call", async () => {
     const llm = createDemoLlm();
     const m = memoryStore(asm(), 5);

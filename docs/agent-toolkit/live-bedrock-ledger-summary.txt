@@ -1,0 +1,18 @@
+run1: model us.amazon.nova-lite-v1:0 | diagnostician 2255ms 1145/288 | architect 3554ms 1331/710 | pilot_planner 3087ms 1120/544 | critic 3004ms 1233/363 | total 11900ms 4829/1905 $0.000747 | verdict Needs work | claim checks 0 | citations dropped 0
+run2: model us.amazon.nova-lite-v1:0 | diagnostician 2460ms 1145/399 | architect 2191ms 1410/417 | pilot_planner 3463ms 1153/574 | critic 2760ms 1287/408 | total 10874ms 4995/1798 $0.000731 | verdict Needs work | claim checks 0 | citations dropped 0
+run3: model us.amazon.nova-lite-v1:0 | diagnostician 4225ms 1145/490 | architect 1960ms 1391/257 | pilot_planner 4306ms 1133/698 | critic 4140ms 1225/422 | total 14631ms 4894/1867 $0.000742 | verdict Needs work | claim checks 0 | citations dropped 0
+run4: model us.amazon.nova-lite-v1:0 | diagnostician 4475ms 1145/600 | architect 1955ms 1359/353 | pilot_planner 4038ms 1138/848 | critic 2916ms 1237/400 | total 13384ms 4879/2201 $0.000821 | verdict Needs work | claim checks 0 | citations dropped 0
+run5: model us.amazon.nova-lite-v1:0 | diagnostician 4182ms 1145/701 | architect 1438ms 1410/225 | pilot_planner 3870ms 1136/621 | critic 2450ms 1231/370 | total 11940ms 4922/1917 $0.000755 | verdict Needs work | claim checks 0 | citations dropped 0
+run6: model us.amazon.nova-lite-v1:0 | diagnostician 4980ms 2331/755 | architect 2860ms 1312/487 | pilot_planner 4556ms 1131/501 | critic 2044ms 1214/362 | total 14440ms 5988/2105 $0.000864 | verdict Needs work | claim checks 0 | citations dropped 0
+run7: model us.amazon.nova-lite-v1:0 | diagnostician 3593ms 1145/404 | architect 2459ms 1370/404 | pilot_planner 5181ms 1144/590 | critic 2539ms 1284/351 | total 13772ms 4943/1749 $0.000716 | verdict Needs work | claim checks 0 | citations dropped 0
+run8: model us.amazon.nova-lite-v1:0 | diagnostician 4354ms 2331/970 | architect 2891ms 1296/594 | pilot_planner 5488ms 1133/542 | critic 3673ms 1226/364 | total 16406ms 5986/2470 $0.000952 | verdict Needs work | claim checks 0 | citations dropped 0
+run9: model us.amazon.nova-lite-v1:0 | diagnostician 2504ms 1145/386 | architect 2902ms 1351/341 | pilot_planner 3431ms 1136/605 | critic 2307ms 1321/326 | total 11144ms 4953/1658 $0.000695 | verdict Needs work | claim checks 1 | citations dropped 0
+run10: model us.amazon.nova-lite-v1:0 | diagnostician 2763ms 1145/443 | architect 3275ms 1340/405 | pilot_planner 5482ms 1130/642 | critic 2785ms 1328/381 | total 14305ms 4943/1871 $0.000746 | verdict Needs work | claim checks 1 | citations dropped 0
+run11: model us.amazon.nova-lite-v1:0 | diagnostician 2326ms 1145/378 | architect 2211ms 1338/241 | pilot_planner 8849ms 2309/1190 | critic 3243ms 1230/377 | total 16629ms 6022/2186 $0.000886 | verdict Needs work | claim checks 0 | citations dropped 0
+run12: model us.amazon.nova-lite-v1:0 | diagnostician 3190ms 1145/590 | architect 2452ms 1329/238 | pilot_planner 4098ms 1127/443 | critic 3128ms 1211/425 | total 12868ms 4812/1696 $0.000696 | verdict Needs work | claim checks 0 | citations dropped 0
+succeeded 12/12; total model time min 10874 ms, median 13578.0 ms, max 16629 ms; cost min $0.000695, mean $0.000779, max $0.000952
+  diagnostician: latency 2255-4980 ms, input tokens 1145-2331, output tokens 288-970
+  architect: latency 1438-3554 ms, input tokens 1296-1410, output tokens 225-710
+  pilot_planner: latency 3087-8849 ms, input tokens 1120-2309, output tokens 443-1190
+  critic: latency 2044-4140 ms, input tokens 1211-1328, output tokens 326-425
+ledger entry keys: ['agent', 'modelId', 'usage', 'latencyMs', 'costUsd', 'citationsDropped']
