@@ -8,6 +8,7 @@ import { WhatIf } from "@/components/WhatIf";
 import { VerdictBadge } from "@/components/ui";
 import { decideVerdict } from "@/lib/rubric";
 import { DEMO_TEMPLATES, demoTemplate } from "@/lib/demo/templates";
+import { DemoDocFirst } from "@/components/DemoDocFirst";
 
 const INDUSTRY_ICON: Record<string, string> = {
   manufacturing: "M3 21V10l6 3.5V10l6 3.5V6h3l1 15H3zm3-3h2v-2H6v2zm4 0h2v-2h-2v2zm4 0h2v-2h-2v2z",
@@ -53,13 +54,14 @@ export default function DemoPage() {
       <h2 className="screen-report" style={{ marginBottom: 4 }}>{t.context.workflowName}</h2>
       <p className="muted screen-report">{t.context.workflowDescription}</p>
       <p className="notice small screen-report">{t.company} is a fictional company. This demo runs the real pipeline, rubric and citation checks with scripted model replies, so it is free and always available. Signed-in workspaces call Amazon Bedrock.{t.id === "healthcare" ? " This sample uses no patient information." : ""}</p>
+      <DemoDocFirst key={templateId} templateId={templateId} />
       <div className="row no-print" style={{ margin: "16px 0" }}>
         <button className="btn btn-primary" onClick={() => { setRanId(templateId); start(`/api/demo/run?template=${encodeURIComponent(templateId)}`); }} disabled={running}>{running ? "Running…" : report ? "Run again" : "Run the assessment"}</button>
         {report && <PrintButton />}
       </div>
       <RunTimeline steps={steps} />
       {error && <p className="alert screen-report" role="alert" style={{ marginTop: 16 }}>{error}</p>}
-      {report && <div className="report-enter" style={{ marginTop: 24 }}><ReportView key={ranId} report={report} whatIfId="what-if" /></div>}
+      {report && <div className="report-enter" style={{ marginTop: 24 }}><ReportView key={ranId} report={report} whatIfId="what-if" assist={{ templateId: ranId }} /></div>}
       <div className="no-print whatif-section">
         <h2 id="what-if" style={{ marginTop: 40 }}>Try it: change an answer</h2>
         <p className="muted">The scores, verdict and list of fixes are plain code, so they update instantly. No AI is called. Try <b>Apply cheapest fixes</b> to see what it takes to reach &quot;Ready for pilot&quot;.</p>

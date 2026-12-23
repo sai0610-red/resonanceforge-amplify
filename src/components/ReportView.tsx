@@ -7,10 +7,15 @@ import { ExecutiveBrief, type BriefDecision } from "./ExecutiveBrief";
 import { AgentTabs, Icon } from "./AgentTabs";
 import { StickyDecisionBar, type JumpLink } from "./StickyDecisionBar";
 import { Reveal } from "./Reveal";
+import { AssistTabs } from "./AssistTabs";
+import { SandboxPanel } from "./SandboxPanel";
+import { FixKitPanel } from "./FixKitPanel";
 
 const usd = (n: number) => (n < 0.01 ? `$${n.toFixed(5)}` : `$${n.toFixed(4)}`);
 
-export function ReportView({ report, decisions = [], whatIfId }: { report: Report; decisions?: BriefDecision[]; whatIfId?: string }) {
+export interface AssistContext { assessmentId?: string; templateId?: string }
+
+export function ReportView({ report, decisions = [], whatIfId, assist }: { report: Report; decisions?: BriefDecision[]; whatIfId?: string; assist?: AssistContext }) {
   const ev = report.evidence;
   const claims = report.diagnosis.claimChecks;
   const links: JumpLink[] = [
@@ -18,6 +23,7 @@ export function ReportView({ report, decisions = [], whatIfId }: { report: Repor
     ...(claims.length ? [{ id: "claim-check", label: "Claim check" }] : []),
     { id: "agents", label: "Agent results" },
     { id: "action-plan", label: "Action plan" },
+    ...(assist ? [{ id: "test-drive", label: "Test-drive" }, { id: "fix-kit", label: "Fix kit" }] : []),
     ...(whatIfId ? [{ id: whatIfId, label: "What-if" }] : []),
     { id: "audit", label: "Cost & audit" },
   ];
@@ -134,6 +140,16 @@ export function ReportView({ report, decisions = [], whatIfId }: { report: Repor
           ) },
         ]} />
       </Reveal>
+
+      {assist && (
+        <Reveal>
+          <div id="test-drive" className="anchor" /><div id="fix-kit" className="anchor" />
+          <AssistTabs tabs={[
+            { id: "sandbox", label: "Test-drive your AI assistant", hint: "Send a request, see the decision, guardrail and draft reply", content: <SandboxPanel assessmentId={assist.assessmentId} templateId={assist.templateId} workflowName={report.context.workflowName} /> },
+            { id: "fixkit", label: "Instant Fix Kit", hint: "We wrote the missing docs for you", content: <FixKitPanel assessmentId={assist.assessmentId} templateId={assist.templateId} /> },
+          ]} />
+        </Reveal>
+      )}
 
       <details className="card audit" id="audit">
         <summary><h3 style={{ display: "inline" }}>How it ran: cost &amp; audit ledger</h3></summary>
