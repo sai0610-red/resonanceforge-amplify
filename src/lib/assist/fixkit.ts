@@ -1,4 +1,5 @@
 import type { FixKitArtifact, FixKitModel } from "./schemas";
+import { cleanArtifactMarkdown } from "./cleanup";
 
 const TITLES: Record<FixKitArtifact["key"], string> = {
   sop: "Cleaned-up standard operating procedure",
@@ -11,7 +12,7 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(
 export function fixKitFromModel(m: FixKitModel): FixKitArtifact[] {
   return (["sop", "accessRequestEmail", "pilotChecklist"] as const).map((key) => {
     const title = m[key].title?.trim() || TITLES[key];
-    return { key, title, markdown: m[key].markdown.trim(), filename: `${slug(TITLES[key])}.md` };
+    return { key, title, markdown: cleanArtifactMarkdown(key, m[key].markdown), filename: `${slug(TITLES[key])}.md` };
   });
 }
 

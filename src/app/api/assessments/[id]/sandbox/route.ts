@@ -2,6 +2,7 @@ import { costOf, priceTableFromEnv } from "@/lib/agents/ledger";
 import { callAssistModel } from "@/lib/assist/model";
 import { enforceGuardrail, normalizeGuardrail, SandboxModelSchema } from "@/lib/assist/schemas";
 import { bearer, evidenceBlock, jsonError, keepCitations, loadAssessment, quotaMessage, reserveAssist, retrieveEvidence, settleAssist, UUID } from "@/lib/assist/server";
+import { alignDecision } from "@/lib/assist/cleanup";
 import { userClient } from "@/lib/server/backendStore";
 
 export const dynamic = "force-dynamic";
@@ -32,14 +33,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
     const hits = await retrieveEvidence(client, id, `${userRequest} ${a.workflowName}`, 6);
     const system = "You are a careful AI assistant for one business workflow. Follow the team's documents. Never invent policy. Draft replies must not promise anything the documents do not support. Reply with ONE JSON object and nothing else.";
-    const prompt = `Workflow: ${a.workflowName}\nWhat happens today: ${a.workflowDescription}\nSystems: ${a.systems.join(", ") || "(not given)"}\nReadiness verdict: ${verdict}\n\nDocuments:\n${evidenceBlock(hits)}\n\nRequest to handle:\n${userRequest}\n\nDecide what the assistant should do. Cite only labels shown above, like E1.\nReply shape: {"decision":"Approve | Escalate to human | Request missing info | Decline | <short decision>","guardrail":"auto_safe | needs_human_approval | blocked","guardrailReason":"<one plain sentence>","draftResponse":"<ready-to-send reply>","citations":["E1"]}`;
+    const prompt = `Workflow: ${a.workflowName}\nWhat happens today: ${a.workflowDescription}\nSystems: ${a.systems.join(", ") || "(not given)"}\nReadiness verdict: ${verdict}\n\nDocuments:\n${evidenceBlock(hits)}\n\nRequest to handle:\n${userRequest}\n\nDecide what the assistant should do. Pick the decision that matches the reason: if a person must approve because of a limit or rule, the decision is "Escalate to human"; use "Request missing info" only when the request lacks information the documents require. Cite only labels shown above, like E1.\nReply shape: {"decision":"Approve | Escalate to human | Request missing info | Decline | <short decision>","guardrail":"auto_safe | needs_human_approval | blocked","guardrailReason":"<one plain sentence>","draftResponse":"<ready-to-send reply>","citations":["E1"]}`;
     const res = await callAssistModel({ system, prompt, schema: SandboxModelSchema, maxOutputTokens: 1200 });
     const cites = keepCitations(res.data.citations ?? [], hits);
     const g = enforceGuardrail(normalizeGuardrail(res.data.guardrail), verdict);
     await settleAssist(client, reservation, true);
     return Response.json({
       request: userRequest,
-      decision: res.data.decision,
+      decision: alignDecision(res.data.decision, res.data.guardrailReason ?? "", userRequest, res.data.draftResponse).decision,
       guardrail: g.guardrail,
       guardrailReason: [res.data.guardrailReason, g.note].filter(Boolean).join(" "),
       draftResponse: res.data.draftResponse,

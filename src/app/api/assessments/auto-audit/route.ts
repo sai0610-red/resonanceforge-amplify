@@ -37,14 +37,28 @@ export async function POST(request: Request) {
     const questions = QUESTIONS.map((x, i) => `${i + 1}. id=${x.id} | ${x.prompt} | options 1 to 5: ${x.options.map((o, k) => `${k + 1}=${o}`).join("; ")}`).join("\n");
     let budget = MAX_DOC_CHARS * 2;
     const docText = docs.map((d, i) => { const t = d.text.slice(0, Math.max(0, budget)); budget -= t.length; return `--- Document ${i + 1}: ${d.name} ---\n${t}`; }).join("\n\n");
-    const system = "You read a team's own process documents and estimate how ready one workflow is for an AI assistant. Use only what the documents say. Reply with ONE JSON object and nothing else.";
-    const prompt = `Workflow: ${workflow || "(not given)"}\nWhat the team wants: ${goal || "(not given)"}\n\nQuestions:\n${questions}\n\nDocuments:\n${docText}\n\nFor each question, choose the option (1 to 5) best supported by the documents. If the documents do not cover a question, use 2 and say "Not covered by the documents". Give a one-sentence reason quoting or pointing to the document.\nReply shape: {"answers":[{"id":"<question id>","answer":<1-5>,"reason":"<one sentence>"}]}`;
+    const system = "You read a team's own process documents and estimate how ready one workflow is for an AI assistant. Use only what the documents say. Match each fact to the question it is about. Reply with ONE JSON object and nothing else.";
+    const prompt = `Workflow: ${workflow || "(not given)"}
+What the team wants: ${goal || "(not given)"}
+
+Questions:
+${questions}
+
+Documents:
+${docText}
+
+For each of the 15 questions, decide whether the documents say something about that specific topic.
+- If they do, set covered=true, choose the option (1 to 5) best supported by the documents, and give a one-sentence reason that quotes or points to the exact words in the document.
+- If they do not, set covered=false, answer=2, reason="Not covered by the documents". Never guess a higher answer for a topic the documents do not mention.
+Read every document fully before answering. A short note can still answer a question: for example, "we do not have dashboards" is about monitoring and dashboards (observability), and "logs are kept for 14 days" is about logging. Keep topics apart: security review is about approving tools, vendors and access; data governance is about rules for personal, customer or employee data and who may use it. Do not use a fact about one topic as the reason for a different topic.
+Reply shape: {"answers":[{"id":"<question id>","covered":true|false,"answer":<1-5>,"reason":"<one sentence>"}]}`;
     const res = await callAssistModel({ system, prompt, schema: AutoAuditModelSchema, maxOutputTokens: 2000 });
     const answers = normalizeAutoAudit(res.data);
     await settleAssist(client, reservation, true);
     return Response.json({
       answers,
       fromDocuments: answers.filter((a) => a.fromDocument).length,
+      needsReview: answers.filter((a) => !a.fromDocument).map((a) => a.id),
       usage: res.usage,
       estimatedCostUsd: costOf(res.usage, priceTableFromEnv()),
       latencyMs: res.latencyMs,

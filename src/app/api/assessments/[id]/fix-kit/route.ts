@@ -3,6 +3,7 @@ import { callAssistModel } from "@/lib/assist/model";
 import { FixKitModelSchema } from "@/lib/assist/schemas";
 import { bearer, evidenceBlock, jsonError, loadAssessment, quotaMessage, reserveAssist, retrieveEvidence, settleAssist, UUID } from "@/lib/assist/server";
 import { fixKitFromModel } from "@/lib/assist/fixkit";
+import { QUESTION_BY_ID, describeMove, type Move } from "@/lib/rubric";
 import { userClient } from "@/lib/server/backendStore";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +24,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const report = a.report as null | {
       verdict?: string;
       verdictReasons?: string[];
-      gapToGo?: { moves?: { label: string; why: string }[] };
+      gapToGo?: { moves?: Move[] };
       diagnosis?: { claimChecks?: { questionId: string; explanation: string }[] };
       pilotCharter?: { weeks?: { week: number; focus: string }[]; killCriteria?: string[] };
     };
@@ -33,10 +34,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     reservation = q.reservation;
 
     const hits = await retrieveEvidence(client, id, `${a.workflowName} approval procedure review`, 6);
-    const gaps = (report.gapToGo?.moves ?? []).map((m) => `- ${m.label}: ${m.why}`).join("\n") || "- none listed";
+    const gaps = (report.gapToGo?.moves ?? []).map((m) => { const q = QUESTION_BY_ID.get(m.questionId); return `- ${describeMove(m)}${q ? " (question: " + q.prompt + ")" : ""}`; }).join("\n") || "- none listed";
     const claims = (report.diagnosis?.claimChecks ?? []).map((c) => `- ${c.questionId}: ${c.explanation}`).join("\n") || "- none";
-    const system = "You write practical business documents for a team preparing an AI pilot. Base facts on the team's documents; mark anything unknown as [fill in]. Reply with ONE JSON object and nothing else. Markdown values must be plain Markdown strings.";
-    const prompt = `Organization: ${a.orgName}\nWorkflow: ${a.workflowName}\nWhat happens today: ${a.workflowDescription}\nSystems: ${a.systems.join(", ") || "(not given)"}\nVerdict: ${report.verdict ?? a.verdict}\nReasons:\n${(report.verdictReasons ?? []).map((r) => `- ${r}`).join("\n")}\nGaps to fix:\n${gaps}\nClaim check findings:\n${claims}\n\nDocuments:\n${evidenceBlock(hits)}\n\nWrite three artifacts:\n1. sop: a cleaned-up standard operating procedure for this workflow that closes the claim check findings and gaps, with numbered steps, approvals and records.\n2. accessRequestEmail: a ready-to-send email to IT / security asking for access, naming the systems, read or write permissions, and the owner needed.\n3. pilotChecklist: a 30-day pilot launch and sign-off checklist for the VP, with checkboxes grouped by week.\nReply shape: {"sop":{"title":"...","markdown":"..."},"accessRequestEmail":{"title":"...","markdown":"..."},"pilotChecklist":{"title":"...","markdown":"..."}}`;
+    const system = "You write practical business documents in plain English for operations staff preparing an AI pilot. Base facts on the team's documents; mark anything unknown as [fill in]. Never copy internal scoring words such as ACCESS, ADAPT, ADOPT, scores out of 10, effort, or pilot gate. Reply with ONE JSON object and nothing else. Markdown values must be plain Markdown strings.";
+    const prompt = `Organization: ${a.orgName}\nWorkflow: ${a.workflowName}\nWhat happens today: ${a.workflowDescription}\nSystems: ${a.systems.join(", ") || "(not given)"}\nVerdict: ${report.verdict ?? a.verdict}\nReasons:\n${(report.verdictReasons ?? []).map((r) => `- ${r}`).join("\n")}\nGaps to fix:\n${gaps}\nClaim check findings:\n${claims}\n\nDocuments:\n${evidenceBlock(hits)}\n\nWrite three artifacts:\n1. sop: a cleaned-up standard operating procedure for this workflow that closes the claim check findings and gaps, with numbered steps, approvals and records. Keep the steps the documents already have, add the missing steps in plain words, and do not repeat sections.\n2. accessRequestEmail: a ready-to-send email to IT / security asking for access, naming each system, whether read-only or write access is needed (prefer read-only for a pilot), and the business owner and technology owner needed.\n3. pilotChecklist: a 30-day pilot launch and sign-off checklist for the VP, with "- [ ]" checkboxes grouped under Before launch, Week 1, Week 2, Week 3, and Week 4 and sign-off. Use only weeks 1 to 4, and end with the VP decision and stop-early conditions.\nReply shape: {"sop":{"title":"...","markdown":"..."},"accessRequestEmail":{"title":"...","markdown":"..."},"pilotChecklist":{"title":"...","markdown":"..."}}`;
     const res = await callAssistModel({ system, prompt, schema: FixKitModelSchema, maxOutputTokens: 3500 });
     await settleAssist(client, reservation, true);
     return Response.json({
