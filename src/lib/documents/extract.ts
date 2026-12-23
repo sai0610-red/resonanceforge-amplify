@@ -10,7 +10,10 @@
  */
 
 export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
-export const TEXTRACT_DAILY_PAGE_LIMIT = 10;
+export const TEXTRACT_DAILY_PAGE_LIMIT = 5;
+/** App-wide cap: Textract pages per rolling 30 days. 25 x $0.0015 = $0.0375 at most. */
+export const TEXTRACT_GLOBAL_PAGE_LIMIT = 25;
+export const TEXTRACT_GLOBAL_WINDOW_DAYS = 30;
 /** us-east-1 synchronous DetectDocumentText, first 1M pages/month: $1.50 per 1,000 pages (AWS Price List API). */
 export const TEXTRACT_USD_PER_PAGE = 0.0015;
 export const MAX_TEXT_CHARS = 60_000;
@@ -28,17 +31,29 @@ export interface ExtractionResult {
   /** Short, user-facing sentence, e.g. "Extracted with Amazon Textract (1 page, ~$0.0015)". */
   label: string;
   note?: string;
-  quota?: { used: number; limit: number };
+  quota?: QuotaResult;
 }
 
 export class UploadError extends Error {
   constructor(message: string, readonly status: number) { super(message); }
 }
 
+export interface QuotaResult {
+  allowed: boolean;
+  used: number;
+  limit: number;
+  scope?: "workspace" | "global";
+  reservation?: string | null;
+  globalUsed?: number;
+  globalLimit?: number;
+}
+
 export interface ExtractDeps {
   textract: (bytes: Uint8Array) => Promise<{ text: string; pages: number }>;
   pdf: (bytes: Uint8Array) => Promise<{ pages: number; pageTexts: string[] }>;
-  reserveQuota: (pages: number) => Promise<{ allowed: boolean; used: number; limit: number }>;
+  reserveQuota: (pages: number) => Promise<QuotaResult>;
+  /** Mark a reservation succeeded (counts) or failed (released, does not count). */
+  settleQuota?: (reservation: string, succeeded: boolean) => Promise<void>;
 }
 
 export function sniffKind(bytes: Uint8Array, fileName: string): UploadKind | null {
@@ -78,9 +93,17 @@ function clean(text: string): string {
 async function reserve(deps: ExtractDeps, pages: number) {
   const q = await deps.reserveQuota(pages);
   if (!q.allowed) {
-    throw new UploadError(`This workspace has used ${q.used} of its ${q.limit} Amazon Textract pages for the last 24 hours. Try again later, or upload a text file or a PDF with selectable text.`, 429);
+    if (q.scope === "global") {
+      throw new UploadError("Scanned uploads are paused: the app has used its " + q.limit + " Amazon Textract pages for this month. You can still upload text files or PDFs with selectable text, which cost nothing to read.", 429);
+    }
+    throw new UploadError("This workspace has used " + q.used + " of its " + q.limit + " Amazon Textract pages for the last 24 hours. Try again later, or upload a text file or a PDF with selectable text.", 429);
   }
   return q;
+}
+
+async function settle(deps: ExtractDeps, q: QuotaResult, succeeded: boolean) {
+  if (!q.reservation || !deps.settleQuota) return;
+  try { await deps.settleQuota(q.reservation, succeeded); } catch { /* a pending reservation stops counting after 5 minutes */ }
 }
 
 async function textractOrThrow(deps: ExtractDeps, bytes: Uint8Array) {
@@ -119,7 +142,14 @@ export async function extractUpload(input: { name: string; bytes: Uint8Array }, 
 
   if (kind === "png" || kind === "jpeg") {
     const quota = await reserve(deps, 1);
-    const t = await textractOrThrow(deps, bytes);
+    let t: { text: string; pages: number };
+    try {
+      t = await textractOrThrow(deps, bytes);
+    } catch (err) {
+      await settle(deps, quota, false);
+      throw err;
+    }
+    await settle(deps, quota, true);
     return finish({ text: t.text, extractor: "amazon-textract", pages: 1, pagesProcessed: 1, costUsd: TEXTRACT_USD_PER_PAGE, quota });
   }
 
@@ -132,20 +162,31 @@ export async function extractUpload(input: { name: string; bytes: Uint8Array }, 
 
   if (pages === 1) {
     const quota = await reserve(deps, 1);
+    let failure: unknown = null;
+    let answered = false; // Textract replied, so the page was processed
     try {
       const t = await deps.textract(bytes);
-      if (clean(t.text)) return finish({ text: t.text, extractor: "amazon-textract", pages: 1, pagesProcessed: 1, costUsd: TEXTRACT_USD_PER_PAGE, quota });
+      answered = true;
+      if (clean(t.text)) {
+        await settle(deps, quota, true);
+        return finish({ text: t.text, extractor: "amazon-textract", pages: 1, pagesProcessed: 1, costUsd: TEXTRACT_USD_PER_PAGE, quota });
+      }
     } catch (err) {
-      const n = (err as { name?: string })?.name ?? "";
-      // Fall through to embedded text only for document problems; permission or service errors are reported.
-      if (n !== "UnsupportedDocumentException" && n !== "BadDocumentException") await textractOrThrow(deps, bytes);
+      failure = err;
     }
+    const n = (failure as { name?: string } | null)?.name ?? "";
+    const documentProblem = failure === null || n === "UnsupportedDocumentException" || n === "BadDocumentException";
+    // A document Textract rejected was not processed, so release the reservation. An empty reply was processed.
+    await settle(deps, quota, answered);
+    if (!documentProblem) await textractOrThrow(deps, bytes); // throws a clear UploadError
     const embedded = info.pageTexts.join("\n\n");
     if (clean(embedded)) {
       return finish({ text: embedded, extractor: "embedded-pdf-text", pages: 1, pagesProcessed: 0, costUsd: 0, quota,
-        note: "Amazon Textract returned no text for this page, so the PDF's embedded text was used instead." });
+        note: answered
+          ? "Amazon Textract returned no text for this page, so the PDF's embedded text was used instead."
+          : "Amazon Textract could not read this PDF, so the PDF's embedded text was used instead." });
     }
-    throw new UploadError(`No text was found in "${name}".`, 422);
+    throw new UploadError('No text was found in "' + name + '".', 422);
   }
 
   const embedded = info.pageTexts.join("\n\n");

@@ -100,7 +100,7 @@ function NewAssessment() {
       </div>
       <div className="card" style={{ marginTop: 16 }}>
         <h3>Your documents (optional, recommended)</h3>
-        <p className="muted small">SOPs, IT notes, runbooks: plain text, Markdown, PDF, PNG or JPEG, up to 5 files of 60,000 characters, 4 MB per file. PNG, JPEG and single-page PDF files are read with Amazon Textract (about $0.0015 per page, up to 10 Textract pages per workspace per day). Multi-page PDFs use their embedded text at no cost. Agents cite them and check your answers against them.</p>
+        <p className="muted small">SOPs, IT notes, runbooks: plain text, Markdown, PDF, PNG or JPEG, up to 5 files of 60,000 characters, 4 MB per file. PNG, JPEG and single-page PDF files are read with Amazon Textract (about $0.0015 per page, up to 5 Textract pages per workspace per day and 25 across the app per month). Multi-page PDFs use their embedded text at no cost. Agents cite them and check your answers against them.</p>
         <input type="file" accept=".txt,.md,text/plain,text/markdown,.pdf,application/pdf,.png,image/png,.jpg,.jpeg,image/jpeg" multiple disabled={Boolean(extracting)} onChange={(e) => addFiles(e.target.files)} aria-label="Upload documents" />
         {extracting && <p className="muted small" role="status">{extracting}</p>}
         {docs.length > 0 && <ul className="small">{docs.map((d, i) => <li key={i}>{d.name} · {d.text.length.toLocaleString()} chars{d.label ? <> · <b>{d.label}</b></> : null}{d.note ? <><br /><span className="muted">{d.note}</span></> : null} <button type="button" className="cite" onClick={() => setDocs((x) => x.filter((_, j) => j !== i))}>remove</button></li>)}</ul>}

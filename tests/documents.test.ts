@@ -109,6 +109,42 @@ describe("quota guard", () => {
     await expect(extractUpload({ name: "scan.png", bytes: fx("scan.png") }, d)).rejects.toMatchObject({ status: 429, message: expect.stringContaining("10 of its 10") });
     expect(d.textract).not.toHaveBeenCalled();
   });
+  it("releases the reservation when Textract is not permitted (503), so quota is not used", async () => {
+    const err = Object.assign(new Error("denied"), { name: "AccessDeniedException" });
+    const settleQuota = vi.fn(async () => {});
+    const d = deps({ textract: vi.fn(async () => { throw err; }), reserveQuota: vi.fn(async () => ({ allowed: true, used: 1, limit: 5, reservation: "r1" })), settleQuota });
+    await expect(extractUpload({ name: "scan.png", bytes: fx("scan.png") }, d)).rejects.toMatchObject({ status: 503 });
+    expect(settleQuota).toHaveBeenCalledWith("r1", false);
+  });
+  it("releases the reservation when Textract fails on a single-page PDF", async () => {
+    const err = Object.assign(new Error("throttled"), { name: "ThrottlingException" });
+    const settleQuota = vi.fn(async () => {});
+    const d = deps({ textract: vi.fn(async () => { throw err; }), reserveQuota: vi.fn(async () => ({ allowed: true, used: 1, limit: 5, reservation: "r2" })), settleQuota });
+    await expect(extractUpload({ name: "scan-single.pdf", bytes: fx("scan-single.pdf") }, d)).rejects.toMatchObject({ status: 502 });
+    expect(settleQuota).toHaveBeenCalledWith("r2", false);
+  });
+  it("releases the reservation when Textract rejects a single-page PDF and embedded text is used", async () => {
+    const err = Object.assign(new Error("unsupported"), { name: "UnsupportedDocumentException" });
+    const settleQuota = vi.fn(async () => {});
+    const d = deps({ textract: vi.fn(async () => { throw err; }), reserveQuota: vi.fn(async () => ({ allowed: true, used: 1, limit: 5, reservation: "r3" })), settleQuota });
+    const r = await extractUpload({ name: "text-single.pdf", bytes: fx("text-single.pdf") }, d);
+    expect(r.extractor).toBe("embedded-pdf-text");
+    expect(settleQuota).toHaveBeenCalledWith("r3", false);
+  });
+  it("keeps the reservation counted when Textract succeeds", async () => {
+    const settleQuota = vi.fn(async () => {});
+    const d = deps({ reserveQuota: vi.fn(async () => ({ allowed: true, used: 1, limit: 5, reservation: "r4" })), settleQuota });
+    await extractUpload({ name: "scan.png", bytes: fx("scan.png") }, d);
+    expect(settleQuota).toHaveBeenCalledWith("r4", true);
+  });
+  it("explains the app-wide monthly cap and still reads multi-page digital PDFs for $0", async () => {
+    const d = deps({ reserveQuota: vi.fn(async () => ({ allowed: false, used: 25, limit: 25, scope: "global" as const })) });
+    await expect(extractUpload({ name: "scan.png", bytes: fx("scan.png") }, d)).rejects.toMatchObject({ status: 429, message: expect.stringContaining("25 Amazon Textract pages for this month") });
+    expect(d.textract).not.toHaveBeenCalled();
+    const r = await extractUpload({ name: "text-multi.pdf", bytes: fx("text-multi.pdf") }, d);
+    expect(r.extractor).toBe("embedded-pdf-text");
+    expect(r.costUsd).toBe(0);
+  });
   it("reserves one page per Textract call", async () => {
     const d = deps();
     await extractUpload({ name: "scan.jpg", bytes: fx("scan.jpg") }, d);

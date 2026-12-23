@@ -1,11 +1,12 @@
-import { extractUpload, MAX_UPLOAD_BYTES, TEXTRACT_DAILY_PAGE_LIMIT, UploadError, type ExtractDeps } from "./extract";
+import { extractUpload, MAX_UPLOAD_BYTES, TEXTRACT_DAILY_PAGE_LIMIT, UploadError, type ExtractDeps, type QuotaResult } from "./extract";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export interface ExtractRouteDeps {
   /** True if the signed-in user (from the bearer token) is a member of the workspace. RLS decides. */
   isMember: (token: string, orgId: string) => Promise<boolean>;
-  reserveQuota: (token: string, orgId: string, pages: number) => Promise<{ allowed: boolean; used: number; limit: number }>;
+  reserveQuota: (token: string, orgId: string, pages: number) => Promise<QuotaResult>;
+  settleQuota?: (token: string, reservation: string, succeeded: boolean) => Promise<void>;
   textract: ExtractDeps["textract"];
   pdf: ExtractDeps["pdf"];
 }
@@ -37,6 +38,7 @@ export async function handleExtract(request: Request, deps: ExtractRouteDeps): P
       textract: deps.textract,
       pdf: deps.pdf,
       reserveQuota: (pages) => deps.reserveQuota(token, org, pages),
+      settleQuota: deps.settleQuota ? (reservation, ok) => deps.settleQuota!(token, reservation, ok) : undefined,
     });
     return json(result);
   } catch (err) {

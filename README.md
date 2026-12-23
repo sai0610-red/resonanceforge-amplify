@@ -55,7 +55,7 @@ Signed-in users can upload plain text, Markdown, PDF, PNG or JPEG process docume
 | Multi-page PDF with selectable text | Embedded text layer read with `unpdf` (pdf.js, no native binary) | "Extracted embedded PDF text (N pages, $0)" |
 | Multi-page PDF with no text layer (scan) | Refused with a message asking for page images or single-page PDFs | clear error, no crash |
 
-Limits: 4 MB per file, 60,000 characters of text, and 10 Textract pages per workspace per rolling 24 hours (`reserve_textract_pages`, checked atomically under an advisory lock). Price: $0.0015 per page for synchronous `DetectDocumentText` in us-east-1, from the AWS Price List API (`USE1-SyncTextPagesProcessed`, first 1M pages per month).
+Limits: 4 MB per file, 60,000 characters of text, 5 Textract pages per workspace per rolling 24 hours, and 25 Textract pages across the whole app per rolling 30 days (both limits are capped in SQL, so a caller cannot raise them; a reservation is released if the Textract call fails, so failed attempts do not use quota; at most 0.0375 USD per 30 days) (`reserve_textract_pages`, checked atomically under an advisory lock). Price: $0.0015 per page for synchronous `DetectDocumentText` in us-east-1, from the AWS Price List API (`USE1-SyncTextPagesProcessed`, first 1M pages per month).
 
 Reports open with a plain-English decision card, and the assessment report, the demo and the VP sign-off page can print or save a one-page executive brief (`window.print()` with an `@media print` stylesheet).
 
