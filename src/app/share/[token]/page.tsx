@@ -52,7 +52,7 @@ export default function SharePage({ params }: { params: Promise<{ token: string 
       <div className="row no-print" style={{ margin: "8px 0 16px" }}><PrintButton /></div>
       <ExecutiveBrief b={{ organization: brief.organization, workflow: brief.workflow, verdict: brief.verdict as Report["verdict"], scores: brief.scores, verdictReasons: brief.verdictReasons, gapToGo: brief.gapToGo, pilotCharter: brief.pilotCharter, risks: brief.risks, decisions: brief.decisions }} />
       <div className="screen-report grid">
-      <DecisionCard verdict={brief.verdict as Report["verdict"]} gapToGo={brief.gapToGo} reasons={brief.verdictReasons} />
+      <DecisionCard id="decision" verdict={brief.verdict as Report["verdict"]} gapToGo={brief.gapToGo} reasons={brief.verdictReasons} score={brief.scores.mean} />
       <div className="card grid">
         <ScoreBar label={DIMENSION_LABEL.access} value={brief.scores.access} />
         <ScoreBar label={DIMENSION_LABEL.adapt} value={brief.scores.adapt} />

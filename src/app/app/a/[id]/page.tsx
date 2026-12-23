@@ -90,13 +90,13 @@ function Assessment({ id }: { id: string }) {
           {decisions.map((d) => <p key={d.created_at}><b>{d.decision === "approve" ? "Approved" : "Changes requested"}</b> by {d.reviewer_name} · {new Date(d.created_at).toLocaleString()}{d.note ? <><br /><span className="muted">{d.note}</span></> : null}</p>)}
         </div>
       )}
-      {run.report && <div style={{ marginTop: 24 }}><ReportView report={run.report} decisions={decisions.map((d) => ({ decision: d.decision, reviewer: d.reviewer_name, note: d.note, at: d.created_at }))} /></div>}
+      {run.report && <div style={{ marginTop: 24 }}><ReportView whatIfId={v.ok ? "what-if" : undefined} report={run.report} decisions={decisions.map((d) => ({ decision: d.decision, reviewer: d.reviewer_name, note: d.note, at: d.created_at }))} /></div>}
       {docs.length > 0 && (
         <div className="card no-print" style={{ marginTop: 16 }}><h3>Documents used as evidence</h3>
           <ul className="small">{docs.map((d) => <li key={d.id}>{d.name} · {d.char_count.toLocaleString()} chars · <b>{docLabel(d)}</b></li>)}</ul>
         </div>
       )}
-      {v.ok && <div className="screen-report"><h2 style={{ marginTop: 40 }}>What if…</h2><WhatIf initial={v.answers} /></div>}
+      {v.ok && <div className="screen-report"><h2 id="what-if" style={{ marginTop: 40 }}>What if…</h2><WhatIf initial={v.answers} /></div>}
     </div>
   );
 }
