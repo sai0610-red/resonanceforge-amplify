@@ -12,13 +12,16 @@ An operations or AI-transformation lead picks one workflow, answers 15 questions
 - **A VP sign-off link**: your sponsor reads a brief and approves or requests changes without an account.
 - **A run ledger**: tokens, time and estimated Bedrock cost for every agent call.
 
-Try the live demo at [`/demo`](https://preview-d6te--resonanceforge-amplify.amplify.app/demo): the real pipeline and rubric on a fictional company, with scripted model replies, so it runs for free.
+Try the live demo at [`/demo`](https://resonanceforge-amplify.amplify.app/demo): the real pipeline and rubric on a fictional company, with scripted model replies, so it runs for free.
 
 ## Live app
 
-- Preview environment on AWS Amplify Gen 3 (us-east-1): https://preview-d6te--resonanceforge-amplify.amplify.app
-- Free scripted demo: https://preview-d6te--resonanceforge-amplify.amplify.app/demo
-- Health: https://preview-d6te--resonanceforge-amplify.amplify.app/api/health returns `{"ok":true,"backend":true,"model":"us.amazon.nova-lite-v1:0"}`
+- **Production on AWS Amplify Gen 3 (us-east-1): https://resonanceforge-amplify.amplify.app**
+- **Free scripted demo (no sign-in, no model cost): https://resonanceforge-amplify.amplify.app/demo**
+- Production health: https://resonanceforge-amplify.amplify.app/api/health returns `{"ok":true,"backend":true,"model":"us.amazon.nova-lite-v1:0"}`
+- Preview environment (used during testing): https://preview-d6te--resonanceforge-amplify.amplify.app
+
+Production check (Dec 22, 2026): `/`, `/demo`, `/login`, `/app` and `/api/health` returned 200; a new test user signed up, created a workspace, uploaded two fictional documents, and ran 3 live Bedrock assessments, all completed in 10,813-12,208 ms of model time at $0.000629-$0.000762 each (`docs/agent-toolkit/live-production-ledger-summary.txt`).
 
 ### Measured live Bedrock runs (preview, Dec 22, 2026)
 
@@ -36,7 +39,7 @@ Twelve consecutive signed-in assessments on the final preview deployment, all co
 | Critic | 2,044-4,140 ms; 1,211-1,328 input / 326-425 output tokens |
 | Estimated cost per assessment | $0.000695 min, $0.000779 mean, $0.000952 max |
 
-The cost uses the ledger prices of $0.00006 per 1,000 input tokens and $0.00024 per 1,000 output tokens. Amplify cuts server functions at 60 s; the slowest of these runs used about 17 s of model time, so the four agents run in one request and no step-per-request split was needed.
+The cost uses the ledger prices of $0.00006 per 1,000 input tokens and $0.00024 per 1,000 output tokens, which match the AWS Price List for Nova Lite on-demand in us-east-1. Amplify cuts server functions at 60 s; the slowest of these runs used about 17 s of model time, so the four agents run in one request and no step-per-request split was needed.
 
 Before a fix to JSON handling, 2 of the first 6 live runs completed; Nova Lite sometimes returned JSON that broke the agent schemas (objects where strings were expected, lists over the limits, bracket slips). src/lib/agents/normalize.ts and repairJson in src/lib/agents/llm.ts handle those shapes, with recorded replies in tests/fixtures/nova-lite/.
 

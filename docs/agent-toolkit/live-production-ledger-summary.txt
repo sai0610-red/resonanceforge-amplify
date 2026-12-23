@@ -1,0 +1,9 @@
+run1: model us.amazon.nova-lite-v1:0 | diagnostician 2733ms 1143/449 | architect 2599ms 1325/504 | pilot_planner 4996ms 1129/643 | critic 1880ms 1326/349 | total 12208ms 4923/1945 $0.000762 | verdict Needs work | claim checks 2 | citations dropped 0
+run2: model us.amazon.nova-lite-v1:0 | diagnostician 3125ms 1143/419 | architect 1378ms 1355/206 | pilot_planner 4245ms 1122/606 | critic 2065ms 1207/184 | total 10813ms 4827/1415 $0.000629 | verdict Needs work | claim checks 0 | citations dropped 0
+run3: model us.amazon.nova-lite-v1:0 | diagnostician 3787ms 1143/514 | architect 1968ms 1489/437 | pilot_planner 3120ms 1128/574 | critic 2375ms 1236/291 | total 11250ms 4996/1816 $0.000736 | verdict Needs work | claim checks 0 | citations dropped 0
+succeeded 3/3; total model time min 10813 ms, median 11250 ms, max 12208 ms; cost min $0.000629, mean $0.000709, max $0.000762
+  diagnostician: latency 2733-3787 ms, input tokens 1143-1143, output tokens 419-514
+  architect: latency 1378-2599 ms, input tokens 1325-1489, output tokens 206-504
+  pilot_planner: latency 3120-4996 ms, input tokens 1122-1129, output tokens 574-643
+  critic: latency 1880-2375 ms, input tokens 1207-1326, output tokens 184-349
+ledger entry keys: ['agent', 'modelId', 'usage', 'latencyMs', 'costUsd', 'citationsDropped']

@@ -29,3 +29,4 @@ Before submitting, add a screenshot or screen recording from the machine used fo
 - `live-rls-and-vp-signoff.txt`: a second user cannot read, change or delete the first workspace's rows; VP share link read, decision, and revoke.
 - `live-stale-run-recovery.txt`: a run stuck in running is refused while fresh and taken over after 90 s.
 - `live-ui-check.txt`: headless Chrome on the live URL: demo run, gap-to-go, what-if sliders, sign-in, ledger, VP sign-off link.
+- agent-toolkit-proof.png: screenshot of the installed aws-amplify skill and these logs (Dec 22, 2026).
