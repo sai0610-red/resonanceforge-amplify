@@ -3,7 +3,7 @@ import { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Gate } from "@/components/Gate";
 import { ScoreBar, VerdictBadge } from "@/components/ui";
-import { backend } from "@/lib/backend/browser";
+import { accessToken, backend } from "@/lib/backend/browser";
 import { checkDocuments, chunkRows, type PendingDoc } from "@/lib/evidence/upload";
 import { DIMENSIONS, DIMENSION_LABEL, QUESTIONS, decideVerdict, validateAnswers, type Answers } from "@/lib/rubric";
 
@@ -17,10 +17,30 @@ function NewAssessment() {
   const answered = Object.keys(answers).length;
   const preview = useMemo(() => { const v = validateAnswers(answers); return v.ok ? decideVerdict(v.answers) : null; }, [answers]);
 
+  const [extracting, setExtracting] = useState("");
+
   async function addFiles(files: FileList | null) {
-    if (!files) return;
-    const added = await Promise.all([...files].map(async (f) => ({ name: f.name, text: await f.text() })));
-    setDocs((d) => [...d, ...added]);
+    if (!files || files.length === 0) return;
+    setError("");
+    const added: PendingDoc[] = [];
+    for (const f of [...files]) {
+      if (/\.(txt|md|markdown)$/i.test(f.name)) { added.push({ name: f.name, text: await f.text() }); continue; }
+      if (f.size > 4 * 1024 * 1024) { setError(`"${f.name}" is larger than 4 MB. Split it or upload a smaller file.`); continue; }
+      setExtracting(`Reading ${f.name}…`);
+      try {
+        const token = await accessToken();
+        if (!token) throw new Error("Your session ended. Sign in again.");
+        const body = new FormData();
+        body.set("file", f);
+        body.set("org", orgId);
+        const res = await fetch("/api/documents/extract", { method: "POST", headers: { authorization: `Bearer ${token}` }, body });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error ?? `Could not read "${f.name}".`);
+        added.push({ name: data.name ?? f.name, text: data.text, extractor: data.extractor, pages: data.pages, costUsd: data.costUsd, label: data.label, note: data.note });
+      } catch (err) { setError((err as Error).message); }
+    }
+    setExtracting("");
+    if (added.length) setDocs((d) => [...d, ...added]);
   }
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -43,7 +63,7 @@ function NewAssessment() {
         .insert({ org_id: orgId, workflow_name, workflow_description: String(f.get("description")).trim(), systems, answers: v.answers }).select("id").single();
       if (error || !a) throw new Error(error?.message ?? "Could not save the assessment.");
       for (const d of allDocs) {
-        const { data: doc, error: de } = await backend().from("evidence_documents").insert({ assessment_id: a.id, org_id: orgId, name: d.name.slice(0, 160), char_count: d.text.length }).select("id").single();
+        const { data: doc, error: de } = await backend().from("evidence_documents").insert({ assessment_id: a.id, org_id: orgId, name: d.name.slice(0, 160), char_count: d.text.length, extractor: d.extractor ?? "plain-text", page_count: d.pages ?? null, extract_cost_usd: d.costUsd ?? 0 }).select("id").single();
         if (de || !doc) throw new Error(de?.message ?? "Could not save a document.");
         const { error: ce } = await backend().from("evidence_chunks").insert(chunkRows(d, { documentId: doc.id, assessmentId: a.id, orgId }));
         if (ce) throw new Error(ce.message);
@@ -68,9 +88,10 @@ function NewAssessment() {
       </div>
       <div className="card" style={{ marginTop: 16 }}>
         <h3>15 questions</h3>
+        <p className="muted small">Answer as things are today. 1 means not in place, 5 means fully in place. Not sure? Pick the closest answer; you can change it later with the what-if sliders.</p>
         {QUESTIONS.map((q, i) => (
           <fieldset key={q.id} className="q" style={{ border: 0, margin: 0, padding: "14px 0" }}>
-            <legend><b>{i + 1}. {q.prompt}</b> <span className="muted small">{q.dimension.toUpperCase()}</span></legend>
+            <legend><b>{i + 1}. {q.prompt}</b> <span className="muted small">{DIMENSION_LABEL[q.dimension]}</span></legend>
             <div className="opts">{q.options.map((o, k) => (
               <button type="button" key={o} className="opt" aria-pressed={answers[q.id] === k + 1} onClick={() => setAnswers((a) => ({ ...a, [q.id]: k + 1 }))}><b>{k + 1}</b>{o}</button>
             ))}</div>
@@ -79,9 +100,10 @@ function NewAssessment() {
       </div>
       <div className="card" style={{ marginTop: 16 }}>
         <h3>Your documents (optional, recommended)</h3>
-        <p className="muted small">SOPs, IT notes, runbooks. Plain text or Markdown, up to 5 files of 60,000 characters. Agents cite them and check your answers against them.</p>
-        <input type="file" accept=".txt,.md,text/plain,text/markdown" multiple onChange={(e) => addFiles(e.target.files)} aria-label="Upload documents" />
-        {docs.length > 0 && <ul className="small">{docs.map((d, i) => <li key={i}>{d.name} · {d.text.length.toLocaleString()} chars <button type="button" className="cite" onClick={() => setDocs((x) => x.filter((_, j) => j !== i))}>remove</button></li>)}</ul>}
+        <p className="muted small">SOPs, IT notes, runbooks: plain text, Markdown, PDF, PNG or JPEG, up to 5 files of 60,000 characters, 4 MB per file. PNG, JPEG and single-page PDF files are read with Amazon Textract (about $0.0015 per page, up to 10 Textract pages per workspace per day). Multi-page PDFs use their embedded text at no cost. Agents cite them and check your answers against them.</p>
+        <input type="file" accept=".txt,.md,text/plain,text/markdown,.pdf,application/pdf,.png,image/png,.jpg,.jpeg,image/jpeg" multiple disabled={Boolean(extracting)} onChange={(e) => addFiles(e.target.files)} aria-label="Upload documents" />
+        {extracting && <p className="muted small" role="status">{extracting}</p>}
+        {docs.length > 0 && <ul className="small">{docs.map((d, i) => <li key={i}>{d.name} · {d.text.length.toLocaleString()} chars{d.label ? <> · <b>{d.label}</b></> : null}{d.note ? <><br /><span className="muted">{d.note}</span></> : null} <button type="button" className="cite" onClick={() => setDocs((x) => x.filter((_, j) => j !== i))}>remove</button></li>)}</ul>}
         <div className="field" style={{ marginTop: 12 }}><label htmlFor="pasted">Or paste notes</label><textarea id="pasted" name="pasted" maxLength={60000} /></div>
       </div>
       {error && <p className="alert" role="alert" style={{ marginTop: 16 }}>{error}</p>}

@@ -1,6 +1,8 @@
 "use client";
 import { use, useEffect, useState } from "react";
 import { ScoreBar, VerdictBadge } from "@/components/ui";
+import { DecisionCard } from "@/components/DecisionCard";
+import { ExecutiveBrief, PrintButton } from "@/components/ExecutiveBrief";
 import { backend, backendConfigured } from "@/lib/backend/browser";
 import { DIMENSION_LABEL, describeMove } from "@/lib/rubric";
 import type { Report } from "@/lib/agents/pipeline";
@@ -45,8 +47,12 @@ export default function SharePage({ params }: { params: Promise<{ token: string 
   if (brief === null) return <div className="container section"><p className="alert">This link is not valid or sharing was turned off.</p></div>;
   return (
     <div className="container section" style={{ maxWidth: 900 }}>
-      <div className="eyebrow" style={{ color: "var(--navy-700)" }}>Pilot decision requested · {brief.organization}</div>
-      <div className="row" style={{ justifyContent: "space-between" }}><h1>{brief.workflow}</h1><VerdictBadge verdict={brief.verdict} /></div>
+      <div className="eyebrow screen-report" style={{ color: "var(--navy-700)" }}>Pilot decision requested · {brief.organization}</div>
+      <div className="row screen-report" style={{ justifyContent: "space-between" }}><h1>{brief.workflow}</h1><VerdictBadge verdict={brief.verdict} /></div>
+      <div className="row no-print" style={{ margin: "8px 0 16px" }}><PrintButton /></div>
+      <ExecutiveBrief b={{ organization: brief.organization, workflow: brief.workflow, verdict: brief.verdict as Report["verdict"], scores: brief.scores, verdictReasons: brief.verdictReasons, gapToGo: brief.gapToGo, pilotCharter: brief.pilotCharter, risks: brief.risks, decisions: brief.decisions }} />
+      <div className="screen-report grid">
+      <DecisionCard verdict={brief.verdict as Report["verdict"]} gapToGo={brief.gapToGo} reasons={brief.verdictReasons} />
       <div className="card grid">
         <ScoreBar label={DIMENSION_LABEL.access} value={brief.scores.access} />
         <ScoreBar label={DIMENSION_LABEL.adapt} value={brief.scores.adapt} />
@@ -67,6 +73,7 @@ export default function SharePage({ params }: { params: Promise<{ token: string 
         {error && <p className="alert" role="alert" style={{ marginTop: 12 }}>{error}</p>}
       </form>
       {brief.decisions.length > 0 && <div className="card" style={{ marginTop: 16 }}><h3>Decisions so far</h3>{brief.decisions.map((d) => <p key={d.at} className="small"><b>{d.decision === "approve" ? "Approved" : "Changes requested"}</b> by {d.reviewer} · {new Date(d.at).toLocaleString()}</p>)}</div>}
+    </div>
     </div>
   );
 }

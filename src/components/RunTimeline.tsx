@@ -3,7 +3,7 @@ import { STEP_LABEL, type StepName } from "./useRunStream";
 
 export function RunTimeline({ steps }: { steps: Record<StepName, { status: string; detail?: string }> }) {
   return (
-    <ol className="steps" aria-live="polite">
+    <ol className="steps screen-report" aria-live="polite">
       {(Object.keys(STEP_LABEL) as StepName[]).map((k) => (
         <li key={k}>
           <span className={`dot ${steps[k].status === "started" ? "run" : steps[k].status === "done" ? "done" : ""}`} aria-hidden />

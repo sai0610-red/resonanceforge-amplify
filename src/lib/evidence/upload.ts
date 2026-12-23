@@ -1,6 +1,15 @@
 import { chunkDocument, MAX_DOCUMENT_CHARS, MAX_DOCUMENTS_PER_ASSESSMENT } from "./chunk";
 
-export interface PendingDoc { name: string; text: string }
+export interface PendingDoc {
+  name: string;
+  text: string;
+  /** How the text was extracted; stored on evidence_documents. */
+  extractor?: "plain-text" | "amazon-textract" | "embedded-pdf-text";
+  pages?: number;
+  costUsd?: number;
+  label?: string;
+  note?: string;
+}
 
 export function checkDocuments(docs: PendingDoc[]): string | null {
   if (docs.length > MAX_DOCUMENTS_PER_ASSESSMENT) return `Add at most ${MAX_DOCUMENTS_PER_ASSESSMENT} documents.`;

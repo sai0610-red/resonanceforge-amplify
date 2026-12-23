@@ -22,7 +22,7 @@ export function WhatIf({ initial }: { initial: Answers }) {
         </div>
         {QUESTIONS.map((q) => (
           <div key={q.id} className="field">
-            <label htmlFor={`wi-${q.id}`}>{q.shortLabel} <span className="muted small">· {q.dimension.toUpperCase()} · {answers[q.id]}/5</span></label>
+            <label htmlFor={`wi-${q.id}`}>{q.shortLabel} <span className="muted small">· {DIMENSION_LABEL[q.dimension]} · {answers[q.id]}/5</span></label>
             <input id={`wi-${q.id}`} className="slider" type="range" min={1} max={5} step={1} value={answers[q.id]}
               onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: Number(e.target.value) }))} aria-valuetext={q.options[answers[q.id] - 1]} />
             <div className="muted small">{q.options[answers[q.id] - 1]}</div>

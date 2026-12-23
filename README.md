@@ -12,7 +12,7 @@ An operations or AI-transformation lead picks one workflow, answers 15 questions
 - **A VP sign-off link**: your sponsor reads a brief and approves or requests changes without an account.
 - **A run ledger**: tokens, time and estimated Bedrock cost for every agent call.
 
-Try the live demo at [`/demo`](https://resonanceforge-amplify.amplify.app/demo): the real pipeline and rubric on a fictional company, with scripted model replies, so it runs for free.
+Try the live demo at [`/demo`](https://resonanceforge-amplify.amplify.app/demo): the real pipeline and rubric on three fictional industry templates (manufacturing, supply chain & finance, healthcare administration), with scripted model replies, so it runs for free.
 
 ## Live app
 
@@ -44,6 +44,22 @@ The cost uses the ledger prices of $0.00006 per 1,000 input tokens and $0.00024 
 Before a fix to JSON handling, 2 of the first 6 live runs completed; Nova Lite sometimes returned JSON that broke the agent schemas (objects where strings were expected, lists over the limits, bracket slips). src/lib/agents/normalize.ts and repairJson in src/lib/agents/llm.ts handle those shapes, with recorded replies in tests/fixtures/nova-lite/.
 
 An assessment left in running (for example when the sign-in expired mid-run, or the function was cut off) can be started again once it has been running for more than 90 s, instead of staying locked.
+
+## Document uploads and Amazon Textract (added Dec 23, 2026)
+
+Signed-in users can upload plain text, Markdown, PDF, PNG or JPEG process documents (`POST /api/documents/extract`, user JWT, workspace membership checked with RLS).
+
+| Upload | How the text is read | Shown in the app |
+|---|---|---|
+| PNG, JPEG, single-page PDF | Amazon Textract `DetectDocumentText` (synchronous) | "Extracted with Amazon Textract (1 page, ~$0.0015)" |
+| Multi-page PDF with selectable text | Embedded text layer read with `unpdf` (pdf.js, no native binary) | "Extracted embedded PDF text (N pages, $0)" |
+| Multi-page PDF with no text layer (scan) | Refused with a message asking for page images or single-page PDFs | clear error, no crash |
+
+Limits: 4 MB per file, 60,000 characters of text, and 10 Textract pages per workspace per rolling 24 hours (`reserve_textract_pages`, checked atomically under an advisory lock). Price: $0.0015 per page for synchronous `DetectDocumentText` in us-east-1, from the AWS Price List API (`USE1-SyncTextPagesProcessed`, first 1M pages per month).
+
+Reports open with a plain-English decision card, and the assessment report, the demo and the VP sign-off page can print or save a one-page executive brief (`window.print()` with an `@media print` stylesheet).
+
+**Permission note:** Amplify Gen 3 has no typed Textract integration. In the default `scoped` role-permissions mode the preview deployment's session policy allows only logs, cache, Bedrock Nova Lite and backend access, so on preview the Textract call is refused and the upload route answers 503 with a clear message (verified Dec 23, 2026). Allowing `textract:DetectDocumentText` needs an IAM decision by the owner (see the phase 4 notes).
 
 ## Architecture
 

@@ -87,3 +87,43 @@ describe("database: tenant isolation and sharing", () => {
     await expect(as("bob", "insert into public.memberships (org_id, user_id, role) values ($1, 'bob', 'owner')", [orgA])).rejects.toThrow(/permission denied/);
   });
 });
+
+describe("database: Textract quota and extraction metadata", () => {
+  let orgA = "", orgB = "", asmA = "";
+  it("sets up two workspaces", async () => {
+    orgA = (await as<{ id: string }>("carol", "select public.create_workspace('Carol Co') as id"))[0].id;
+    orgB = (await as<{ id: string }>("dave", "select public.create_workspace('Dave Co') as id"))[0].id;
+    asmA = (await as<{ id: string }>("carol", "insert into public.assessments (org_id, workflow_name, answers) values ($1, 'Returns', '{}') returning id", [orgA]))[0].id;
+    expect(orgB).toBeTruthy();
+  });
+  it("allows 10 Textract pages per workspace per 24 hours, then refuses", async () => {
+    for (let i = 0; i < 10; i++) {
+      const r = (await as<{ r: { allowed: boolean; used: number } }>("carol", "select public.reserve_textract_pages($1, 1, 10) as r", [orgA]))[0].r;
+      expect(r.allowed).toBe(true);
+      expect(r.used).toBe(i + 1);
+    }
+    const r = (await as<{ r: { allowed: boolean; used: number; limit: number } }>("carol", "select public.reserve_textract_pages($1, 1, 10) as r", [orgA]))[0].r;
+    expect(r).toEqual({ allowed: false, used: 10, limit: 10 });
+  });
+  it("counts quota per workspace, and refuses non-members and anon", async () => {
+    const r = (await as<{ r: { allowed: boolean; used: number } }>("dave", "select public.reserve_textract_pages($1, 1, 10) as r", [orgB]))[0].r;
+    expect(r).toMatchObject({ allowed: true, used: 1 });
+    await expect(as("dave", "select public.reserve_textract_pages($1, 1, 10)", [orgA])).rejects.toThrow(/not a member/);
+    await expect(as(null, "select public.reserve_textract_pages($1, 1, 10)", [orgA])).rejects.toThrow(/permission denied/);
+    expect(await as("dave", "select * from public.textract_usage where org_id = $1", [orgA])).toEqual([]);
+    await expect(as("carol", "insert into public.textract_usage (org_id, pages) values ($1, 1)", [orgA])).rejects.toThrow(/permission denied/);
+  });
+  it("frees quota after 24 hours", async () => {
+    await db.exec("reset role");
+    await db.query("update public.textract_usage set created_at = now() - interval '25 hours' where org_id = $1", [orgA]);
+    const r = (await as<{ r: { allowed: boolean; used: number } }>("carol", "select public.reserve_textract_pages($1, 1, 10) as r", [orgA]))[0].r;
+    expect(r).toMatchObject({ allowed: true, used: 1 });
+  });
+  it("stores how a document was extracted, defaulting to plain text", async () => {
+    await as("carol", "insert into public.evidence_documents (assessment_id, org_id, name, char_count, extractor, page_count, extract_cost_usd) values ($1, $2, 'scan.png', 80, 'amazon-textract', 1, 0.0015)", [asmA, orgA]);
+    await as("carol", "insert into public.evidence_documents (assessment_id, org_id, name, char_count) values ($1, $2, 'notes.txt', 80)", [asmA, orgA]);
+    const rows = await as<{ name: string; extractor: string }>("carol", "select name, extractor from public.evidence_documents where assessment_id = $1 order by name", [asmA]);
+    expect(rows).toEqual([{ name: "notes.txt", extractor: "plain-text" }, { name: "scan.png", extractor: "amazon-textract" }]);
+    await expect(as("carol", "insert into public.evidence_documents (assessment_id, org_id, name, char_count, extractor) values ($1, $2, 'x', 8, 'made-up')", [asmA, orgA])).rejects.toThrow(/check constraint/);
+  });
+});

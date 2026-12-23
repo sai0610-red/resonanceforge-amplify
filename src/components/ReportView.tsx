@@ -2,13 +2,18 @@
 import type { Report } from "@/lib/agents/pipeline";
 import { DIMENSION_LABEL, QUESTION_BY_ID, describeMove } from "@/lib/rubric";
 import { Cites, ScoreBar, VerdictBadge } from "./ui";
+import { DecisionCard } from "./DecisionCard";
+import { ExecutiveBrief, type BriefDecision } from "./ExecutiveBrief";
 
 const usd = (n: number) => (n < 0.01 ? `$${n.toFixed(5)}` : `$${n.toFixed(4)}`);
 
-export function ReportView({ report }: { report: Report }) {
+export function ReportView({ report, decisions = [] }: { report: Report; decisions?: BriefDecision[] }) {
   const ev = report.evidence;
   return (
-    <div className="grid">
+    <>
+    <ExecutiveBrief b={{ organization: report.context.orgName, workflow: report.context.workflowName, verdict: report.verdict, ruleVerdict: report.ruleVerdict, scores: report.scores, verdictReasons: report.verdictReasons, gapToGo: report.gapToGo, pilotCharter: report.pilotCharter, risks: report.critique.risks, claimChecks: report.diagnosis.claimChecks, decisions }} />
+    <div className="grid screen-report">
+      <DecisionCard verdict={report.verdict} ruleVerdict={report.ruleVerdict} gapToGo={report.gapToGo} reasons={report.verdictReasons} />
       <div className="card">
         <div className="row" style={{ justifyContent: "space-between" }}>
           <div><div className="eyebrow" style={{ color: "var(--navy-700)" }}>Leadership brief</div><h2 style={{ margin: "4px 0" }}>{report.context.workflowName}</h2><div className="muted small">{report.context.orgName}</div></div>
@@ -64,22 +69,24 @@ export function ReportView({ report }: { report: Report }) {
           <p className="small"><b>Stop early if:</b> {report.pilotCharter.killCriteria.join("; ")}</p>
         </div>
         <div className="card">
-          <h3>What breaks first</h3>
+          <h3>What could go wrong</h3>
           {report.critique.risks.map((r) => (
             <p key={r.risk}><span className={`pill`} style={{ background: r.severity === "high" ? "#ffedd5" : r.severity === "medium" ? "#fef3c7" : "#e2e8f0", color: "#7c2d12" }}>{r.severity}</span> {r.risk}<Cites ids={r.citations} evidence={ev.critic} /><br /><span className="muted small">Mitigation: {r.mitigation}</span></p>
           ))}
         </div>
       </div>
 
-      <div className="card">
-        <h3>Run ledger</h3>
+      <details className="card audit">
+        <summary><h3 style={{ display: "inline" }}>How it ran: cost &amp; audit ledger</h3></summary>
+        <p className="muted small">Technical details for reviewers: each AI agent call, its model, tokens, time and estimated model cost.</p>
         <p className="muted small">Every agent call, its tokens, time and estimated model cost. Unsupported citations are removed before you see the report.</p>
         <table><thead><tr><th>Agent</th><th>Model</th><th>Tokens in / out</th><th>Time</th><th>Est. cost</th><th>Citations removed</th></tr></thead>
           <tbody>
             {report.ledger.map((l) => <tr key={l.agent}><td>{l.agent}</td><td>{l.modelId}</td><td>{l.usage.inputTokens} / {l.usage.outputTokens}</td><td>{(l.latencyMs / 1000).toFixed(1)} s</td><td>{usd(l.costUsd)}</td><td>{l.citationsDropped}</td></tr>)}
             <tr><td><b>Total</b></td><td /><td><b>{report.totals.inputTokens} / {report.totals.outputTokens}</b></td><td><b>{(report.totals.latencyMs / 1000).toFixed(1)} s</b></td><td><b>{usd(report.totals.costUsd)}</b></td><td><b>{report.totals.citationsDropped}</b></td></tr>
           </tbody></table>
-      </div>
+      </details>
     </div>
+    </>
   );
 }
