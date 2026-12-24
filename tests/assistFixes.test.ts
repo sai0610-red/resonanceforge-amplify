@@ -102,3 +102,55 @@ describe("sandbox decision alignment", () => {
     expect(alignDecision("Approve", "Within limits.", "routine", "ok").decision).toBe("Approve");
   });
 });
+
+import { enforceReadOnlyAccess } from "../src/lib/assist/cleanup";
+
+describe("auto-audit: negative evidence is still evidence", () => {
+  const norm = (answers: unknown) => normalizeAutoAudit(AutoAuditModelSchema.parse({ answers }));
+  it("keeps an answer whose reason states a missing capability, even if the model set covered=false", () => {
+    const out = norm([
+      { id: id(1), answer: 1, reason: "SOP-114 says there is no API access to the CMMS.", covered: false },
+      { id: id(11), answer: 2, reason: "The IT note says we do not have dashboards for the validation job.", covered: false },
+      { id: id(10), answer: 2, reason: "IT note: no formal review process for AI vendors exists yet.", covered: false },
+    ]);
+    expect(out[1]).toMatchObject({ answer: 1, fromDocument: true, reason: "SOP-114 says there is no API access to the CMMS." });
+    expect(out[11]).toMatchObject({ answer: 2, fromDocument: true });
+    expect(out[10]).toMatchObject({ answer: 2, fromDocument: true });
+  });
+  it("keeps negative-evidence reasons that say 'does not have' about a capability", () => {
+    const out = norm([{ id: id(1), answer: 1, reason: "The CMMS does not have an API, per SOP-114.", covered: true }]);
+    expect(out[1]).toMatchObject({ answer: 1, fromDocument: true });
+  });
+  it("marks truly uncovered questions as not from the documents with default 2", () => {
+    const out = norm([
+      { id: id(5), answer: 3, reason: "Not covered by the documents.", covered: false },
+      { id: id(6), answer: 4, reason: "Not mentioned in the documents.", covered: true },
+      { id: id(8), answer: 3, reason: "The documents do not say.", covered: false },
+      { id: id(9), answer: 3, reason: "Budget", covered: false },
+    ]);
+    for (const i of [5, 6, 8, 9]) expect(out[i]).toMatchObject({ answer: 2, fromDocument: false });
+    expect(out.filter((a) => a.fromDocument)).toHaveLength(0);
+  });
+  it("counts fromDocuments from the flags", () => {
+    const out = norm([
+      { id: id(1), answer: 1, reason: "SOP-114: there is no API access to the CMMS.", covered: true },
+      { id: id(3), answer: 2, reason: "SOP-114: exported at 02:00, opened at 06:00.", covered: true },
+      { id: id(5), answer: 2, reason: "Not covered by the documents.", covered: false },
+    ]);
+    expect(out.filter((a) => a.fromDocument)).toHaveLength(2);
+  });
+});
+
+describe("fix kit access email defaults to read-only", () => {
+  it("rewrites write access in the live production emails", () => {
+    const a = enforceReadOnlyAccess("- Access Type: Write\nI request API access to the CMMS for read and write permissions.");
+    expect(a).toBe("- Access Type: Read-only\nI request API access to the CMMS for read-only access.");
+  });
+  it("keeps write access when the line says it is required", () => {
+    expect(enforceReadOnlyAccess("Write access is required to update records.")).toBe("Write access is required to update records.");
+  });
+  it("applies through fixKitFromModel only to the email", () => {
+    const arts = fixKitFromModel(FixKitModelSchema.parse({ sop: { markdown: "# SOP\nWrite access" }, accessRequestEmail: { markdown: "Access Type: Write" }, pilotChecklist: { markdown: "- [ ] x" } }));
+    expect(arts[1].markdown).toBe("Access Type: Read-only");
+  });
+});

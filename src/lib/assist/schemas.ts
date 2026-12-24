@@ -38,16 +38,27 @@ export interface FixKitArtifact { key: "sop" | "accessRequestEmail" | "pilotChec
 
 const QUESTION_IDS = new Set(QUESTIONS.map((q) => q.id));
 
-const NOT_COVERED = /not covered|do(?:es)? not (?:say|mention|cover|address)|not (?:mentioned|stated|specified|addressed|discussed)|no (?:information|mention)|silent on|cannot be determined|unclear from the documents/i;
+/**
+ * The reason says the documents are silent on the topic, e.g. "Not covered by the documents",
+ * "not mentioned in the documents", "the documents do not say". A concrete negative fact from a
+ * document ("there is no API access", "we do not have dashboards", "no formal review exists") is
+ * evidence, not silence, so it does not match.
+ */
+const SAYS_SILENT = /not covered|not (?:mentioned|stated|specified|addressed|discussed)(?: anywhere)? in (?:the |your |any )?(?:uploaded )?doc|no mention (?:of [^.]* )?in (?:the |your )?doc|(?:documents?|docs|sop|notes?) (?:do|does) not (?:say|mention|cover|address|discuss|specify)|nothing in (?:the |your )?doc|silent on|cannot be determined from|unclear from the documents/i;
+/** The reason points at a document: a document name, "Document 2", a quote, or "says/states". */
+const CITES_DOC = /document \d|\.(?:md|txt|pdf|png|jpe?g)\b|\bSOP\b|\bnote\b|["'\u201c\u2018]|\b(?:says|states|said)\b|according to/i;
 
 function isFalse(v: unknown) { return v === false || (typeof v === "string" && /^(false|no|0)$/i.test(v.trim())); }
+function isTrue(v: unknown) { return v === true || (typeof v === "string" && /^(true|yes|1)$/i.test(v.trim())); }
 
 export const NOT_COVERED_REASON = "Your documents do not say, so a cautious answer of 2 was filled in. Please check it.";
 
 /**
- * Turn loose model output into exactly 15 answers. A question counts as covered only when the model
- * gave a valid answer, did not set covered=false, and did not say the documents do not cover it.
- * Uncovered, missing or invalid answers get a cautious default of 2 and fromDocument=false.
+ * Turn loose model output into exactly 15 answers.
+ * - A reason that says the documents are silent on the topic means not covered.
+ * - Otherwise covered=false from the model is overridden when the reason cites a document or states
+ *   evidence, because explicit negative evidence ("there is no API") is still evidence.
+ * - Not covered, missing or invalid answers get a cautious default of 2 and fromDocument=false.
  */
 export function normalizeAutoAudit(raw: AutoAuditModel): AutoAuditAnswer[] {
   const found = new Map<string, { answer: number; reason: string; covered: boolean }>();
@@ -61,7 +72,8 @@ export function normalizeAutoAudit(raw: AutoAuditModel): AutoAuditAnswer[] {
     const n = typeof e.answer === "number" ? e.answer : Number.parseInt(String(e.answer ?? ""), 10);
     const reason = String(e.reason ?? e.evidence ?? "").trim().slice(0, 280);
     const valid = Number.isInteger(n) && n >= 1 && n <= 5;
-    const covered = valid && !isFalse(e.covered) && !NOT_COVERED.test(reason);
+    const silent = SAYS_SILENT.test(reason);
+    const covered = valid && !silent && (!isFalse(e.covered) || isTrue(e.covered) || (reason.length > 0 && (CITES_DOC.test(reason) || /\b(no|not|none|without|missing|lack)\b/i.test(reason))));
     found.set(id, { answer: n, reason, covered });
   }
   return QUESTIONS.map((q) => {

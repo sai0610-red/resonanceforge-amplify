@@ -60,3 +60,19 @@ export function alignDecision(decision: string, reason: string, request: string,
   }
   return { decision, changed: false };
 }
+
+/**
+ * Pilot access request emails ask for read-only access by default. A line keeps write access only
+ * if it says write access is required or needed.
+ */
+export function enforceReadOnlyAccess(md: string): string {
+  return md.split("\n").map((line) => {
+    if (/\b(require[sd]?|need(s|ed)?|must)\b[^.]*\bwrite\b|\bwrite\b[^.]*\b(require[sd]?|need(s|ed)?|must)\b/i.test(line)) return line;
+    return line
+      .replace(/\bread\s*(?:and|\/|&|or)\s*write(?:\s+access|\s+permissions?)?/gi, "read-only access")
+      .replace(/\bwrite(?:\s|-)?(?:only\s+)?access\b/gi, "read-only access")
+      .replace(/(\baccess type:\s*)write\b/gi, "$1Read-only")
+      .replace(/^(\s*(?:[-*]\s*)?(?:\*\*)?access type:(?:\*\*)?\s*)write\b/gi, "$1Read-only")
+      .replace(/\bwrite permissions?\b/gi, "read-only access");
+  }).join("\n");
+}
