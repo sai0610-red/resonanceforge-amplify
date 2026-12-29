@@ -128,7 +128,7 @@ export interface ThresholdOutcome {
 }
 
 const fmt = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
-const ASKS_APPROVAL = /\b(?:approv\w*|sign[- ]?off|authori[sz]\w*)\b/i;
+const ASKS_APPROVAL = /\b(?:approv\w*|sign[- ]?off|authori[sz]\w*|review\w*)\b/i;
 const MISSING = /\b(?:missing|no proof|without|not attached|not provided|absent)\b/i;
 const isApprove = (d: string) => /\bapprov/i.test(d) && !/\bnot\b/i.test(d);
 const isEscalate = (d: string) => /escalat|human|supervisor|manager|review/i.test(d);
@@ -180,7 +180,11 @@ export function correctDraft(draft: string, outcome: ThresholdOutcome): { draft:
   if (outcome.decision === "Approve") {
     const claimsApproval = /\b(?:requires?|needs?)\b[^.]*\bapprov|\bmust be approved\b|\bmust approve\b|\bneeds? (?:a |the )?(?:\w+ )?approval\b|\bexceeds?\b|\bplease (?:ensure|proceed)[^.]*approv|\bnecessary approval\b|\bapproval (?:is|will be) (?:required|needed)\b/i.test(draft)
       && !/\b(?:does not|doesn't|do not|not|no)\b[^.]*\b(?:require|need)[^.]*approv/i.test(draft);
-    if (!claimsApproval) return { draft, changed: false };
+    // A draft can also restate the approval rule itself ("... must be held and approved by ...") without
+    // saying where this amount sits. Next to an Approve decision that reads as if the rule applies here.
+    const restatesRule = /\b(?:must|needs? to|has to|have to|requires?)\b[^.]*\b(?:approv\w*|held|hold|reviewed|signed)\b|\b(?:held|hold)\b[^.]*\bapprov/i.test(draft);
+    const placesAmount = /\b(?:below|under|not above|within|less than|does not exceed|doesn't exceed|not exceed)\b|\b(?:does not|doesn't|do not|not|no|without)\b[^.]*\b(?:approv\w*|review)\b/i.test(draft);
+    if (!claimsApproval && !(restatesRule && !placesAmount)) return { draft, changed: false };
     return { draft: "The amount in this request is " + amount + ", which is " + (strict ? "not above" : "below") + " the " + limit + " approval limit in the documents, so this limit does not require approval.", changed: true };
   }
   if (outcome.decision === "Escalate to human") {

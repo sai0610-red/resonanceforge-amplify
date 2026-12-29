@@ -1,0 +1,19 @@
+{
+  "orgA": "3a9114a6-07dd-48d2-b913-93f609604198",
+  "orgB": "ec348b75-913c-4913-b3e8-9099458a3a8e",
+  "assessments": {
+    "manufacturing": "a157d4ed-5642-4b56-9591-7865aadcc355",
+    "logistics": "8d24b84d-97d2-4303-8037-233a58ff5574",
+    "healthcare": "51e58656-0965-4264-bdf3-f13d4ceae8ff"
+  },
+  "assessmentsB": {
+    "manufacturing": "5a97b163-c896-4de7-af6c-133068463336",
+    "logistics": "acf0d38e-b090-4137-af2e-50dc0564b54d",
+    "healthcare": "27297cf7-6845-4f27-888b-c8566abc4304"
+  },
+  "assessmentsC": {
+    "manufacturing": "276dd3b0-55a5-41a4-b188-88ec6b4dc051",
+    "logistics": "bce10a6c-33d5-4583-a38d-cab1b0f5392a",
+    "healthcare": "d7457986-253c-41c4-9926-8f0c86965810"
+  }
+}

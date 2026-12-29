@@ -1,0 +1,197 @@
+[
+  {
+    "id": "access_data_quality",
+    "dimension": "access",
+    "shortLabel": "Data quality",
+    "prompt": "Can you trust the information this work relies on (records, lists, files)?",
+    "options": [
+      "Often conflicting or not written down",
+      "Needs frequent manual clean-up",
+      "Usable, with known problems",
+      "Mostly clean, and someone owns it",
+      "Clean, owned, and checked regularly"
+    ]
+  },
+  {
+    "id": "access_unified_apis",
+    "dimension": "access",
+    "shortLabel": "System APIs",
+    "prompt": "Can software connect to the systems this work uses, or do people copy things by hand between screens and files?",
+    "options": [
+      "Only through screens, files and know-how in people's heads",
+      "A few connections, many one-off fixes",
+      "The key systems can be connected",
+      "Most systems are connected in one place",
+      "Connections are managed and kept up to date"
+    ]
+  },
+  {
+    "id": "access_pii_governance",
+    "dimension": "access",
+    "shortLabel": "Data governance",
+    "prompt": "Are there clear rules for who can see private or sensitive information (customer, patient or employee details) if AI is used?",
+    "options": [
+      "No rules",
+      "Rules exist but are rarely followed",
+      "We have started marking sensitive information",
+      "Access roles, hiding sensitive fields and audit logs for most data",
+      "Rules are checked continuously, including for AI use"
+    ]
+  },
+  {
+    "id": "access_latency_freshness",
+    "dimension": "access",
+    "shortLabel": "Data freshness",
+    "prompt": "Is the information up to date enough for the decisions this work needs?",
+    "options": [
+      "Often days old",
+      "Mostly updated overnight",
+      "Some live, some overnight",
+      "Close to live where it matters",
+      "Live, with agreed freshness targets"
+    ]
+  },
+  {
+    "id": "access_integrations",
+    "dimension": "access",
+    "shortLabel": "Tool integrations",
+    "prompt": "How reliable are the links between the tools this work uses (for example accounting, scheduling, customer or ticket systems)?",
+    "options": [
+      "Everything is handed over by people",
+      "Fragile scripts for 1-2 systems",
+      "Working for some of the main systems",
+      "Solid for most of the main systems",
+      "Watched for failures, and retried automatically"
+    ]
+  },
+  {
+    "id": "adapt_ai_strategy",
+    "dimension": "adapt",
+    "shortLabel": "AI strategy",
+    "prompt": "Does your business have an AI plan tied to real goals, and is this piece of work part of it?",
+    "options": [
+      "No plan",
+      "Ideas, but no priorities",
+      "A draft that does not match the goals well",
+      "A written plan with priority pilots",
+      "A roadmap with measures leadership tracks"
+    ]
+  },
+  {
+    "id": "adapt_talent_partners",
+    "dimension": "adapt",
+    "shortLabel": "Talent / partners",
+    "prompt": "Who would design and run the agent system?",
+    "options": [
+      "Nobody",
+      "One interested person",
+      "A small team or an outside partner for pilots",
+      "A team from several departments",
+      "A dedicated technology and business team"
+    ]
+  },
+  {
+    "id": "adapt_change_management",
+    "dimension": "adapt",
+    "shortLabel": "Change management",
+    "prompt": "How do new workflows usually get adopted by the people who do the work?",
+    "options": [
+      "New tools are dropped on teams",
+      "Training happens after people push back",
+      "Some written how-to guides",
+      "Planned roll-outs with training",
+      "A team manages change and tracks adoption"
+    ]
+  },
+  {
+    "id": "adapt_exec_sponsorship",
+    "dimension": "adapt",
+    "shortLabel": "Executive sponsor",
+    "prompt": "Is there an executive who will sponsor and unblock this pilot?",
+    "options": [
+      "No sponsor",
+      "Knows about it, not deciding",
+      "Named, but little time for it",
+      "Active, with regular check-ins",
+      "A senior leader is accountable for it"
+    ]
+  },
+  {
+    "id": "adapt_pilot_budget",
+    "dimension": "adapt",
+    "shortLabel": "Pilot budget",
+    "prompt": "Is money set aside for a short trial (people, software, AI usage)?",
+    "options": [
+      "None",
+      "On a wish list",
+      "A small amount managers can approve",
+      "Approved budget for a defined trial",
+      "A funded program"
+    ]
+  },
+  {
+    "id": "adopt_security_compliance",
+    "dimension": "adopt",
+    "shortLabel": "Security review",
+    "prompt": "Is there a clear way to get security and compliance approval for using AI?",
+    "options": [
+      "Blocked",
+      "Unclear, it would stall",
+      "A slow case-by-case exception process",
+      "A checklist with a set review time",
+      "Pre-approved patterns"
+    ]
+  },
+  {
+    "id": "adopt_observability",
+    "dimension": "adopt",
+    "shortLabel": "Observability",
+    "prompt": "Could you see what the AI assistant did, how well it worked and what it cost, and get alerted when something goes wrong?",
+    "options": [
+      "No, it would be a black box",
+      "Basic activity logs",
+      "Numbers for one system",
+      "Dashboards that show what happened",
+      "Cost, speed and quality are all tracked"
+    ]
+  },
+  {
+    "id": "adopt_human_in_loop",
+    "dimension": "adopt",
+    "shortLabel": "Human review",
+    "prompt": "Is it clear which decisions a person must check before the AI acts, and who that person is?",
+    "options": [
+      "No checking, fully automatic",
+      "Whoever happens to be around",
+      "A review list, but no time limit",
+      "Clear review steps",
+      "Review deadlines, records and a way to override"
+    ]
+  },
+  {
+    "id": "adopt_eval_testing",
+    "dimension": "adopt",
+    "shortLabel": "Evals",
+    "prompt": "Do you test the quality of AI answers before and after changes?",
+    "options": [
+      "Use it and hope",
+      "Occasional spot checks",
+      "A few manual test cases",
+      "A set of known good examples for key tasks",
+      "Automatic quality checks before every release"
+    ]
+  },
+  {
+    "id": "adopt_production_ownership",
+    "dimension": "adopt",
+    "shortLabel": "Production owner",
+    "prompt": "Who will look after the AI assistant once it is in daily use, including fixing problems?",
+    "options": [
+      "Nobody",
+      "A vendor, for now",
+      "One team, informally",
+      "Named business and technology owners",
+      "Named owners, on-call cover and written fix guides"
+    ]
+  }
+]

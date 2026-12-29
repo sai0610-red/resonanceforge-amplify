@@ -1,0 +1,131 @@
+{
+ "_about": "Manual review for the phase 10 rerun of the phase 8 inputs. The original phase 8 review is saved as citation-review.phase8-original.json. Same rule: a paraphrase of SOP text is traceable, not invented.",
+ "reviews": [
+  {
+   "system": "rf-after",
+   "repeat": 1,
+   "set": "logistics",
+   "question": "access_data_quality",
+   "citation": "any invoice differing by more than $250 is held and approved by the AP supervisor, indicating there are known problems with data quality",
+   "decision": "traceable",
+   "why": "Manual review: paraphrase of a sentence that exists in the SOP, followed by the model's interpretation. The cited fact is in the document, so it is not invented."
+  },
+  {
+   "system": "rf-after",
+   "repeat": 1,
+   "set": "logistics",
+   "question": "access_latency_freshness",
+   "citation": "Invoices are downloaded each morning, indicating the information is close to live where it matters",
+   "decision": "traceable",
+   "why": "Manual review: paraphrase of a sentence that exists in the SOP, followed by the model's interpretation. The cited fact is in the document, so it is not invented."
+  },
+  {
+   "system": "rf-after",
+   "repeat": 1,
+   "set": "logistics",
+   "question": "access_integrations",
+   "citation": "The accounting system can export purchase orders and receipts as CSV files, and there is a read-only reporting connection for month-end, indicating working integrations for some main systems",
+   "decision": "traceable",
+   "why": "Manual review: paraphrase of a sentence that exists in the SOP, followed by the model's interpretation. The cited fact is in the document, so it is not invented."
+  },
+  {
+   "system": "rf-after",
+   "repeat": 2,
+   "set": "logistics",
+   "question": "access_data_quality",
+   "citation": "invoices are downloaded each morning and payment batches are checked by a second clerk, indicating usable data with known problems",
+   "decision": "traceable",
+   "why": "Manual review: paraphrase of a sentence that exists in the SOP, followed by the model's interpretation. The cited fact is in the document, so it is not invented."
+  },
+  {
+   "system": "rf-after",
+   "repeat": 2,
+   "set": "logistics",
+   "question": "access_unified_apis",
+   "citation": "clerks download invoices from the carrier portal and the accounting system exports purchase orders and receipts as CSV files, indicating a few connections with some manual processes",
+   "decision": "traceable",
+   "why": "Manual review: paraphrase of a sentence that exists in the SOP, followed by the model's interpretation. The cited fact is in the document, so it is not invented."
+  },
+  {
+   "system": "rf-after",
+   "repeat": 2,
+   "set": "logistics",
+   "question": "access_latency_freshness",
+   "citation": "Invoices are downloaded each morning, and payment batches are checked twice a week, indicating close to live data where it matters",
+   "decision": "traceable",
+   "why": "Manual review: paraphrase of a sentence that exists in the SOP, followed by the model's interpretation. The cited fact is in the document, so it is not invented."
+  },
+  {
+   "system": "rf-after",
+   "repeat": 2,
+   "set": "logistics",
+   "question": "access_integrations",
+   "citation": "the accounting system can export purchase orders and receipts as CSV files and there is a read-only reporting connection for month-end, indicating working integrations for some main systems",
+   "decision": "traceable",
+   "why": "Manual review: paraphrase of a sentence that exists in the SOP, followed by the model's interpretation. The cited fact is in the document, so it is not invented."
+  },
+  {
+   "system": "rf-after",
+   "repeat": 2,
+   "set": "logistics",
+   "question": "adopt_security_compliance",
+   "citation": "The documents mention an approved checklist for new software vendors and a security review process that takes about two weeks, indicating a checklist with a set review time",
+   "decision": "traceable",
+   "why": "Manual review: paraphrase of a sentence that exists in the SOP, followed by the model's interpretation. The cited fact is in the document, so it is not invented."
+  },
+  {
+   "system": "rf-after",
+   "repeat": 2,
+   "set": "logistics",
+   "question": "adopt_human_in_loop",
+   "citation": "any invoice differing from the purchase order by more than 250 dollars is held and approved by the AP supervisor before payment, indicating clear review steps",
+   "decision": "traceable",
+   "why": "Manual review: paraphrase of a sentence that exists in the SOP, followed by the model's interpretation. The cited fact is in the document, so it is not invented."
+  },
+  {
+   "system": "rf-after",
+   "repeat": 1,
+   "set": "healthcare",
+   "question": "access_data_quality",
+   "citation": "The spreadsheet tracker is saved on a shared drive and backed up weekly, indicating it is usable with known problems",
+   "decision": "traceable",
+   "why": "Manual review: paraphrase of a sentence that exists in the SOP, followed by the model's interpretation. The cited fact is in the document, so it is not invented."
+  },
+  {
+   "system": "rf-after",
+   "repeat": 1,
+   "set": "healthcare",
+   "question": "access_pii_governance",
+   "citation": "Staff must not send patient information to outside tools without approval, indicating some marking of sensitive information",
+   "decision": "traceable",
+   "why": "Manual review: paraphrase of a sentence that exists in the SOP, followed by the model's interpretation. The cited fact is in the document, so it is not invented."
+  },
+  {
+   "system": "rf-after",
+   "repeat": 2,
+   "set": "healthcare",
+   "question": "access_data_quality",
+   "citation": "The spreadsheet tracker is saved on a shared drive and backed up weekly, indicating some level of data management, but not regular checks or ownership",
+   "decision": "traceable",
+   "why": "Manual review: paraphrase of a sentence that exists in the SOP, followed by the model's interpretation. The cited fact is in the document, so it is not invented."
+  },
+  {
+   "system": "rf-after",
+   "repeat": 2,
+   "set": "healthcare",
+   "question": "access_pii_governance",
+   "citation": "Staff must not send patient information to outside tools without approval, indicating some level of sensitivity awareness",
+   "decision": "traceable",
+   "why": "Manual review: paraphrase of a sentence that exists in the SOP, followed by the model's interpretation. The cited fact is in the document, so it is not invented."
+  },
+  {
+   "system": "rf-after",
+   "repeat": 2,
+   "set": "healthcare",
+   "question": "adopt_security_compliance",
+   "citation": "Requests for new software that handles patient information are decided case by case, indicating a slow, exception-based process",
+   "decision": "traceable",
+   "why": "Manual review: paraphrase of a sentence that exists in the SOP, followed by the model's interpretation. The cited fact is in the document, so it is not invented."
+  }
+ ]
+}

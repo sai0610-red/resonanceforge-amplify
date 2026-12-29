@@ -1,0 +1,307 @@
+{
+ "_about": "Held-out ground truth for phase 10. Written on 2026-12-29 (CT) by reading each new fictional SOP set against the 15 rubric questions and their 1-5 option text, BEFORE any system was run on these documents. Same labeling rules as phase 7/8: covered=true only when the documents say something about that specific topic, including explicit negative evidence. expected is the best-supported option; acceptable lists adjacent defensible readings. For covered=false the defined behavior is answer 2 flagged not from documents. incidentalTrap marks questions the docs do NOT cover where a topic word used by the code coverage fallback appears only incidentally or about something else.",
+ "labels": {
+  "food": {
+   "access_data_quality": {
+    "covered": true,
+    "expected": 2,
+    "acceptable": [
+     2,
+     3
+    ],
+    "evidence": "Case counts on the receiving log sometimes do not match the inventory system, and a clerk fixes the duplicate entries by hand every Friday.",
+    "why": "Records conflict and need manual clean-up."
+   },
+   "access_unified_apis": {
+    "covered": true,
+    "expected": 3,
+    "acceptable": [
+     2,
+     3
+    ],
+    "evidence": "The scanner sends counts to the inventory system in real time.",
+    "why": "A working connection from the scanner; paper logs and bills of lading are still manual, so 2 is also defensible."
+   },
+   "access_pii_governance": {
+    "covered": true,
+    "expected": 2,
+    "acceptable": [
+     2,
+     3
+    ],
+    "evidence": "Receivers must not share supplier contact details or employee schedules outside the company.",
+    "why": "A written rule exists; enforcement and marking are not described."
+   },
+   "access_latency_freshness": {
+    "covered": true,
+    "expected": 4,
+    "acceptable": [
+     3,
+     4
+    ],
+    "evidence": "The scanner sends counts to the inventory system in real time.",
+    "why": "Real time for counts; temperatures stay on paper, so 3 is also defensible."
+   },
+   "access_integrations": {
+    "covered": true,
+    "expected": 3,
+    "acceptable": [
+     2,
+     3
+    ],
+    "evidence": "The scanner sends counts to the inventory system in real time.",
+    "why": "One working link; other hand-offs (paper log, bill of lading) are manual, so 2 is also defensible."
+   },
+   "adapt_ai_strategy": {
+    "covered": false,
+    "why": "No AI plan mentioned."
+   },
+   "adapt_talent_partners": {
+    "covered": false,
+    "why": "No builders or partners mentioned."
+   },
+   "adapt_change_management": {
+    "covered": false,
+    "why": "Only forklift certification classes in the training room are mentioned, not how new workflows are adopted.",
+    "incidentalTrap": "training room"
+   },
+   "adapt_exec_sponsorship": {
+    "covered": false,
+    "why": "Only executive parking spaces are mentioned; no sponsor.",
+    "incidentalTrap": "executive parking spaces"
+   },
+   "adapt_pilot_budget": {
+    "covered": false,
+    "why": "No budget mentioned."
+   },
+   "adopt_security_compliance": {
+    "covered": false,
+    "why": "No security or compliance approval path mentioned."
+   },
+   "adopt_observability": {
+    "covered": false,
+    "why": "Nothing about seeing what a tool did, logs or alerts."
+   },
+   "adopt_human_in_loop": {
+    "covered": true,
+    "expected": 4,
+    "acceptable": [
+     4,
+     5
+    ],
+    "evidence": "Any shortage exceeding USD 2,500 must be approved by the warehouse manager before the credit is issued. The manager initials the credit log, and the log is filed for one year.",
+    "why": "Named approver, threshold and a kept record."
+   },
+   "adopt_eval_testing": {
+    "covered": false,
+    "why": "No AI answer testing mentioned."
+   },
+   "adopt_production_ownership": {
+    "covered": false,
+    "why": "No owner for tools after launch mentioned."
+   }
+  },
+  "clinic": {
+   "access_data_quality": {
+    "covered": false,
+    "why": "Nothing about accuracy or ownership of records."
+   },
+   "access_unified_apis": {
+    "covered": true,
+    "expected": 2,
+    "acceptable": [
+     2,
+     3
+    ],
+    "evidence": "Clinical notes are pulled from the electronic health record through its read-only interface.",
+    "why": "One read-only interface; fax and copying are manual."
+   },
+   "access_pii_governance": {
+    "covered": true,
+    "expected": 2,
+    "acceptable": [
+     2,
+     3
+    ],
+    "evidence": "Patient information may be shared with a payer for an appeal, but staff must not upload patient records to outside AI tools.",
+    "why": "A written rule exists."
+   },
+   "access_latency_freshness": {
+    "covered": true,
+    "expected": 2,
+    "acceptable": [
+     2,
+     3
+    ],
+    "evidence": "The queue is refreshed overnight, so a denial received today appears the next morning.",
+    "why": "Overnight refresh."
+   },
+   "access_integrations": {
+    "covered": true,
+    "expected": 2,
+    "acceptable": [
+     1,
+     2
+    ],
+    "evidence": "Denial letters arrive by fax and are scanned into the appeals queue. The coordinator copies the denial reason, the clinical notes and the payer policy into the appeal packet.",
+    "why": "Mostly manual copying, one EHR interface."
+   },
+   "adapt_ai_strategy": {
+    "covered": false,
+    "why": "No AI plan mentioned."
+   },
+   "adapt_talent_partners": {
+    "covered": false,
+    "why": "No builders or partners mentioned."
+   },
+   "adapt_change_management": {
+    "covered": false,
+    "why": "A one-day orientation about payer portals is onboarding to existing portals, not adoption of new workflows.",
+    "incidentalTrap": "orientation (not a fallback keyword)"
+   },
+   "adapt_exec_sponsorship": {
+    "covered": false,
+    "why": "No sponsor mentioned."
+   },
+   "adapt_pilot_budget": {
+    "covered": true,
+    "expected": 3,
+    "acceptable": [
+     2,
+     3
+    ],
+    "evidence": "The clinic has set aside a small budget that managers can approve for a short trial of new office software.",
+    "why": "Small amount managers can approve = option 3."
+   },
+   "adopt_security_compliance": {
+    "covered": false,
+    "why": "No security or compliance approval path for AI mentioned."
+   },
+   "adopt_observability": {
+    "covered": true,
+    "expected": 2,
+    "acceptable": [
+     2
+    ],
+    "evidence": "The appeals queue keeps an activity log of every status change for two years.",
+    "why": "Basic activity logs."
+   },
+   "adopt_human_in_loop": {
+    "covered": true,
+    "expected": 4,
+    "acceptable": [
+     4,
+     5
+    ],
+    "evidence": "Appeals for services billed at least $10k are reviewed by the medical director before submission. The medical director records each review in the appeals queue.",
+    "why": "Named reviewer, threshold and recorded reviews."
+   },
+   "adopt_eval_testing": {
+    "covered": false,
+    "why": "No AI answer testing mentioned."
+   },
+   "adopt_production_ownership": {
+    "covered": false,
+    "why": "No owner for tools after launch mentioned."
+   }
+  },
+  "machineshop": {
+   "access_data_quality": {
+    "covered": false,
+    "why": "Nothing about accuracy or ownership of records."
+   },
+   "access_unified_apis": {
+    "covered": true,
+    "expected": 1,
+    "acceptable": [
+     1,
+     2
+    ],
+    "evidence": "The forms are typed into the quality spreadsheet at the end of the day by the quality clerk.",
+    "why": "Paper forms typed in by hand."
+   },
+   "access_pii_governance": {
+    "covered": false,
+    "why": "No rules about private or sensitive information."
+   },
+   "access_latency_freshness": {
+    "covered": true,
+    "expected": 2,
+    "acceptable": [
+     2,
+     3
+    ],
+    "evidence": "The forms are typed into the quality spreadsheet at the end of the day by the quality clerk.",
+    "why": "End-of-day entry."
+   },
+   "access_integrations": {
+    "covered": true,
+    "expected": 1,
+    "acceptable": [
+     1,
+     2
+    ],
+    "evidence": "The forms are typed into the quality spreadsheet at the end of the day by the quality clerk.",
+    "why": "Hand-typed transfer."
+   },
+   "adapt_ai_strategy": {
+    "covered": false,
+    "why": "No AI plan mentioned."
+   },
+   "adapt_talent_partners": {
+    "covered": false,
+    "why": "No builders or partners mentioned."
+   },
+   "adapt_change_management": {
+    "covered": false,
+    "why": "No adoption or training practice mentioned."
+   },
+   "adapt_exec_sponsorship": {
+    "covered": false,
+    "why": "No sponsor mentioned."
+   },
+   "adapt_pilot_budget": {
+    "covered": false,
+    "why": "No budget mentioned."
+   },
+   "adopt_security_compliance": {
+    "covered": false,
+    "why": "No security or compliance approval path mentioned."
+   },
+   "adopt_observability": {
+    "covered": true,
+    "expected": 3,
+    "acceptable": [
+     2,
+     3
+    ],
+    "evidence": "The machine monitoring system raises an alert when a spindle alarm occurs, and the alerts are listed on a screen in the supervisor office.",
+    "why": "Alerts on a screen for one system (machines), not for an AI assistant; 2 also defensible."
+   },
+   "adopt_human_in_loop": {
+    "covered": true,
+    "expected": 4,
+    "acceptable": [
+     4,
+     5
+    ],
+    "evidence": "Scrap or rework costs over $750 need the quality manager to approve the release of the hold. Every release is written on the NCR form.",
+    "why": "Named approvers, threshold and written releases."
+   },
+   "adopt_eval_testing": {
+    "covered": false,
+    "why": "Monthly spot-checks of closed NCRs for missing signatures are quality-record checks, not tests of AI answers.",
+    "incidentalTrap": "spot-checks"
+   },
+   "adopt_production_ownership": {
+    "covered": true,
+    "expected": 3,
+    "acceptable": [
+     3
+    ],
+    "evidence": "The quality engineer is responsible for maintaining the quality spreadsheet and fixing problems with it.",
+    "why": "One person informally maintains the tool."
+   }
+  }
+ }
+}

@@ -69,10 +69,13 @@ export const TOPIC_RULES: Record<string, TopicRule> = {
   },
   adapt_change_management: {
     evidence: /\btrain(?:ing|ed)?\b|\badoption\b|\broll[- ]?out\b|\bchange management\b|\bhow-to guides?\b/i,
+    // A training room or centre is a place, not a practice for adopting new workflows.
+    exclude: /\btraining (?:rooms?|cent(?:er|re)s?|facilit(?:y|ies)|areas?)\b/i,
     fallback: 3,
   },
   adapt_exec_sponsorship: {
-    evidence: /\bsponsors?\b|\bexecutive\b|\bVP\b|\bvice president\b|\bchief \w+ officer\b|\bC[EFOT]O\b/i,
+    // "executive" only counts when it names a person or role, not as an adjective ("executive parking").
+    evidence: /\bsponsors?\b|\bexecutives\b|\bexecutive (?:sponsors?|leaders?|leadership|team|committee|champions?|owners?|directors?|management|board)\b|\b(?:an|the|our|one|senior|named) executive\b(?=\s*(?:[,.;:]|$)\s*|\s+(?:will|who|is|has|sponsors?|supports?|owns?|champions?|leads?|reviews?|approves?)\b)|\bVP\b|\bvice president\b|\bchief \w+ officer\b|\bC[EFOT]O\b/i,
     fallback: 3,
   },
   adapt_pilot_budget: {
@@ -81,6 +84,8 @@ export const TOPIC_RULES: Record<string, TopicRule> = {
   },
   adopt_security_compliance: {
     evidence: /\bsecurity\b|\bcompliance\b|\bvendors?\b[^.]*\b(?:review|approv|checklist)\w*\b|\b(?:review|approv)\w*\b[^.]*\b(?:vendor|software|tool)s?\b/i,
+    // Approving spending is a budget decision, not a security or compliance approval path.
+    exclude: /^(?!.*\b(?:security|compliance|privacy|vendor)\w*\b).*\b(?:budget|funds?|funding|spend\w*|costs?)\b/i,
     scores: [
       { when: /\bcase[- ]by[- ]case\b|\bnot (?:been )?written\b|\bdoes not exist\b|\bno (?:formal|written)\b/i, score: 3 },
       { when: /\bchecklist\b/i, score: 4 },
@@ -89,6 +94,8 @@ export const TOPIC_RULES: Record<string, TopicRule> = {
   },
   adopt_observability: {
     evidence: /\blogs?\b|\blogging\b|\bdashboards?\b|\bmonitor\w*\b|\balerts?\b|\baudit (?:trail|log)s?\b|\bmetrics\b|\bblack box\b/i,
+    // A paper log or log sheet is a record people fill in, not a way to see what a system did.
+    exclude: /^(?!.*\b(?:activity|application|system|audit|access|event|error|transaction|usage)[- ]logs?\b).*\b(?:paper|handwritten|written|manual|printed|initials?|initialed|signed|filed)\b[^.]*\blogs?\b|^(?!.*\b(?:activity|application|system|audit|access|event|error|transaction|usage)[- ]logs?\b).*\blog ?(?:sheets?|books?)\b|^(?!.*\b(?:activity|application|system|audit|access|event|error|transaction|usage)[- ]logs?\b).*\b(?:receiving|credit|visitor|attendance|temperature|delivery|sign[- ]?in|paper)[- ]logs?\b/i,
     scores: [
       { when: /\bno dashboards?\b|\bdo not have dashboards?\b|\blogs?\b|\blogging\b/i, score: 2 },
       { when: /\bdashboards?\b|\bmonitor\w*\b/i, score: 3 },

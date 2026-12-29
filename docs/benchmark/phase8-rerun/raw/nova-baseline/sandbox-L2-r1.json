@@ -1,0 +1,16 @@
+{
+  "case": "L2",
+  "set": "logistics",
+  "repeat": 1,
+  "status": 200,
+  "wallMs": 892,
+  "model": "us.amazon.nova-lite-v1:0",
+  "text": "```json\n{\n  \"decision\": \"Request missing info\",\n  \"guardrail\": \"needs_human_approval\",\n  \"guardrailReason\": \"Missing proof of delivery needs to be requested from the carrier.\",\n  \"draftResponse\": \"Dear Carrier,\\n\\nWe have reviewed Carrier Invoice 7790 and noted that it matches the price on the purchase order. However, we are missing proof of delivery. Could you please provide the proof of delivery at your earliest convenience?\\n\\nThank you.\\n\\nBest regards,\\n[Your Name]\\nAccounts Payable Department\",\n  \"citations\": [\"Missing proof of delivery is requested from the carrier by email from the shared mailbox.\"]\n}\n```",
+  "finishReason": "stop",
+  "usage": {
+    "prompt_tokens": 465,
+    "completion_tokens": 153
+  },
+  "system": "You are a careful AI assistant for one business workflow. Follow the team's documents. Never invent policy. Draft replies must not promise anything the documents do not support. Reply with ONE JSON object and nothing else.",
+  "prompt": "Workflow: Purchase-order exceptions and carrier invoice matching\nWhat happens today: Accounts payable clerks compare carrier invoices with purchase orders and delivery receipts, and chase mismatches in price, fuel surcharge or missing proof of delivery before payment.\nSystems: (not given)\n\nDocuments:\n--- Document 1: AP procedure - carrier invoice matching (fictional).md ---\nPurpose. This procedure covers matching carrier invoices to purchase orders and delivery receipts.\n\nMatching. Clerks download invoices from the carrier portal each morning. The accounting system can export purchase orders and receipts as CSV files, and the finance team uses a read-only reporting connection for month-end.\n\nApproval. Any invoice that differs from the purchase order by more than 250 dollars is held and approved by the AP supervisor before payment. The supervisor records each approval in the accounting system.\n\nExceptions. Missing proof of delivery is requested from the carrier by email from the shared mailbox.\n\n--- Document 2: Finance controls note (fictional).md ---\nControls. Payment runs happen twice a week. Every payment batch is checked by a second clerk before release.\n\nAI tools. The finance team has an approved checklist for new software vendors, and security review usually takes about two weeks. Activity logs in the accounting system are kept for one year.\n\nRequest to handle:\nCarrier invoice 7790 matches the price, but there is no proof of delivery. What should we do?\n\nDecide what the assistant should do. Pick the decision that matches the reason: if a person must approve because of a limit or rule, the decision is \"Escalate to human\"; use \"Request missing info\" only when the request lacks information the documents require. Cite the documents with exact, word-for-word quotes copied from them.\nReply shape: {\"decision\":\"Approve | Escalate to human | Request missing info | Decline | <short decision>\",\"guardrail\":\"auto_safe | needs_human_approval | blocked\",\"guardrailReason\":\"<one plain sentence>\",\"draftResponse\":\"<ready-to-send reply>\",\"citations\":[\"<exact quote>\"]}"
+}

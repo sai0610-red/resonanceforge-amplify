@@ -10,6 +10,8 @@ import { decideVerdict } from "@/lib/rubric";
 import { DEMO_TEMPLATES, demoTemplate } from "@/lib/demo/templates";
 import { DemoDocFirst } from "@/components/DemoDocFirst";
 import { GuardrailPackPanel } from "@/components/GuardrailPackPanel";
+import { DemoThresholdGuardrail } from "@/components/DemoThresholdGuardrail";
+import { DemoTwoMinuteGuide } from "@/components/DemoTwoMinuteGuide";
 
 const INDUSTRY_ICON: Record<string, string> = {
   manufacturing: "M3 21V10l6 3.5V10l6 3.5V6h3l1 15H3zm3-3h2v-2H6v2zm4 0h2v-2h-2v2zm4 0h2v-2h-2v2z",
@@ -36,6 +38,8 @@ export default function DemoPage() {
       <div className="eyebrow screen-report" style={{ color: "var(--navy-700)" }}>Live demo · no sign-up · free to run</div>
       <h1 className="screen-report" style={{ marginTop: 4 }}>Your SOP already says who may approve what. We compile it into a guardrail any AI agent must pass.</h1>
       <p className="muted screen-report">Start with the Guardrail Pack below — no sign-up, no model call. Then scroll for the readiness assessment on the same sample businesses.</p>
+      <DemoTwoMinuteGuide />
+      <DemoThresholdGuardrail />
       <GuardrailPackPanel initialTemplate={templateId} />
       <h2 className="screen-report" style={{ marginTop: 48 }}>Also try: should this work use an AI assistant?</h2>
       <p className="muted screen-report">Pick one of three sample businesses from everyday operations. Each runs the same 15 questions, scoring, document check and report that a real workspace uses.</p>

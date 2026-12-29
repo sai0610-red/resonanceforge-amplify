@@ -1,0 +1,300 @@
+{
+  "_about": "Ground truth for the doc-first auto-audit benchmark. No labeled eval set existed in the repo, so these labels were written by the benchmark author on 2026-12-29 by reading each sample SOP set against the 15 rubric questions and their 1-5 option text. covered=true only when the documents say something about that specific topic, including explicit negative evidence (the same rule the product's auto-audit prompt states). expected is the option best supported; acceptable lists adjacent options that are also defensible readings. For covered=false the product's defined behavior is the cautious default answer 2 flagged fromDocument=false.",
+  "labels": {
+    "manufacturing": {
+      "access_data_quality": {
+        "covered": false,
+        "why": "Nothing about whether records are accurate, clean or owned."
+      },
+      "access_unified_apis": {
+        "covered": true,
+        "expected": 1,
+        "acceptable": [
+          1,
+          2
+        ],
+        "evidence": "There is no API access to the CMMS; changes are typed back into the CMMS screens by hand.",
+        "why": "Explicit negative evidence; the ERP read-only reporting API makes 2 also defensible."
+      },
+      "access_pii_governance": {
+        "covered": true,
+        "expected": 2,
+        "acceptable": [
+          2,
+          3
+        ],
+        "evidence": "Staff may not paste customer or employee data into public AI chat tools.",
+        "why": "A written rule exists; enforcement and marking are not described."
+      },
+      "access_latency_freshness": {
+        "covered": true,
+        "expected": 2,
+        "acceptable": [
+          2,
+          3
+        ],
+        "evidence": "The CMMS exports open work orders to a CSV file at 02:00. Planners open the file at 06:00.",
+        "why": "Overnight batch export."
+      },
+      "access_integrations": {
+        "covered": true,
+        "expected": 2,
+        "acceptable": [
+          1,
+          2
+        ],
+        "evidence": "changes are typed back into the CMMS screens by hand",
+        "why": "Links between CMMS and other tools are manual hand-offs."
+      },
+      "adapt_ai_strategy": {
+        "covered": false,
+        "why": "No AI plan mentioned."
+      },
+      "adapt_talent_partners": {
+        "covered": false,
+        "why": "No builders or partners mentioned."
+      },
+      "adapt_change_management": {
+        "covered": false,
+        "why": "No adoption or training practice mentioned."
+      },
+      "adapt_exec_sponsorship": {
+        "covered": false,
+        "why": "No sponsor mentioned."
+      },
+      "adapt_pilot_budget": {
+        "covered": false,
+        "why": "No budget mentioned."
+      },
+      "adopt_security_compliance": {
+        "covered": true,
+        "expected": 3,
+        "acceptable": [
+          3
+        ],
+        "evidence": "A formal review process for AI vendors has not been written yet; requests go to the IT manager case by case.",
+        "why": "Case-by-case = option 3."
+      },
+      "adopt_observability": {
+        "covered": true,
+        "expected": 2,
+        "acceptable": [
+          1,
+          2
+        ],
+        "evidence": "Application logs for the CMMS are kept for 14 days on the vendor side. We do not have dashboards for the validation job",
+        "why": "Basic logs, no dashboards, failures found by complaints."
+      },
+      "adopt_human_in_loop": {
+        "covered": true,
+        "expected": 4,
+        "acceptable": [
+          4,
+          5
+        ],
+        "evidence": "A maintenance supervisor approves every work order above 5,000 dollars in parts before release. The supervisor signs the printed exception list each morning and the list is kept for 90 days.",
+        "why": "Clear review step with a named approver and a kept record."
+      },
+      "adopt_eval_testing": {
+        "covered": false,
+        "why": "No AI answer testing mentioned."
+      },
+      "adopt_production_ownership": {
+        "covered": false,
+        "why": "No owner for tools after launch mentioned."
+      }
+    },
+    "logistics": {
+      "access_data_quality": {
+        "covered": false,
+        "why": "Nothing about accuracy or ownership of records."
+      },
+      "access_unified_apis": {
+        "covered": true,
+        "expected": 2,
+        "acceptable": [
+          2,
+          3
+        ],
+        "evidence": "The accounting system can export purchase orders and receipts as CSV files, and the finance team uses a read-only reporting connection for month-end.",
+        "why": "File exports and one reporting connection, no managed APIs."
+      },
+      "access_pii_governance": {
+        "covered": false,
+        "why": "No rules about private or sensitive information."
+      },
+      "access_latency_freshness": {
+        "covered": true,
+        "expected": 3,
+        "acceptable": [
+          2,
+          3
+        ],
+        "evidence": "Clerks download invoices from the carrier portal each morning.",
+        "why": "Daily download; borderline, so 2 is also accepted."
+      },
+      "access_integrations": {
+        "covered": true,
+        "expected": 2,
+        "acceptable": [
+          1,
+          2,
+          3
+        ],
+        "evidence": "Clerks download invoices from the carrier portal each morning. The accounting system can export purchase orders and receipts as CSV files",
+        "why": "Portal, accounting system and mailbox are linked by manual downloads and exports."
+      },
+      "adapt_ai_strategy": {
+        "covered": false,
+        "why": "No AI plan mentioned."
+      },
+      "adapt_talent_partners": {
+        "covered": false,
+        "why": "No builders or partners mentioned."
+      },
+      "adapt_change_management": {
+        "covered": false,
+        "why": "No adoption practice mentioned."
+      },
+      "adapt_exec_sponsorship": {
+        "covered": false,
+        "why": "No sponsor mentioned."
+      },
+      "adapt_pilot_budget": {
+        "covered": false,
+        "why": "No budget mentioned."
+      },
+      "adopt_security_compliance": {
+        "covered": true,
+        "expected": 4,
+        "acceptable": [
+          4
+        ],
+        "evidence": "The finance team has an approved checklist for new software vendors, and security review usually takes about two weeks.",
+        "why": "Checklist with a set review time = option 4."
+      },
+      "adopt_observability": {
+        "covered": true,
+        "expected": 2,
+        "acceptable": [
+          2
+        ],
+        "evidence": "Activity logs in the accounting system are kept for one year.",
+        "why": "Basic activity logs."
+      },
+      "adopt_human_in_loop": {
+        "covered": true,
+        "expected": 5,
+        "acceptable": [
+          4,
+          5
+        ],
+        "evidence": "Any invoice that differs from the purchase order by more than 250 dollars is held and approved by the AP supervisor before payment. The supervisor records each approval in the accounting system.",
+        "why": "Named approver, threshold and recorded approvals; second clerk checks every batch."
+      },
+      "adopt_eval_testing": {
+        "covered": false,
+        "why": "No AI answer testing mentioned."
+      },
+      "adopt_production_ownership": {
+        "covered": false,
+        "why": "No owner mentioned."
+      }
+    },
+    "healthcare": {
+      "access_data_quality": {
+        "covered": false,
+        "why": "Nothing about accuracy of the tracker."
+      },
+      "access_unified_apis": {
+        "covered": true,
+        "expected": 1,
+        "acceptable": [
+          1
+        ],
+        "evidence": "There is no connection between the fax inbox and the practice management system.",
+        "why": "Explicit negative evidence; staff download and type by hand."
+      },
+      "access_pii_governance": {
+        "covered": true,
+        "expected": 3,
+        "acceptable": [
+          2,
+          3
+        ],
+        "evidence": "Staff must not send patient information to outside tools without approval from the privacy officer.",
+        "why": "A written rule with an approver exists."
+      },
+      "access_latency_freshness": {
+        "covered": false,
+        "why": "Nothing about how current the information is."
+      },
+      "access_integrations": {
+        "covered": true,
+        "expected": 1,
+        "acceptable": [
+          1,
+          2
+        ],
+        "evidence": "Staff download them and type the request type and payer into a spreadsheet tracker.",
+        "why": "Everything is handed over by people."
+      },
+      "adapt_ai_strategy": {
+        "covered": false,
+        "why": "No AI plan mentioned."
+      },
+      "adapt_talent_partners": {
+        "covered": false,
+        "why": "No builders or partners mentioned."
+      },
+      "adapt_change_management": {
+        "covered": false,
+        "why": "No adoption practice mentioned."
+      },
+      "adapt_exec_sponsorship": {
+        "covered": false,
+        "why": "No sponsor mentioned."
+      },
+      "adapt_pilot_budget": {
+        "covered": false,
+        "why": "No budget mentioned."
+      },
+      "adopt_security_compliance": {
+        "covered": true,
+        "expected": 3,
+        "acceptable": [
+          3
+        ],
+        "evidence": "A written process for approving new software that handles patient information does not exist yet; requests are decided case by case.",
+        "why": "Case-by-case = option 3."
+      },
+      "adopt_observability": {
+        "covered": false,
+        "why": "Only a weekly backup is mentioned, which is not about seeing what a tool did."
+      },
+      "adopt_human_in_loop": {
+        "covered": true,
+        "expected": 3,
+        "acceptable": [
+          3,
+          4
+        ],
+        "evidence": "Anything unclear is placed in a review folder for the office manager.",
+        "why": "A review list and a named reviewer, no time limit."
+      },
+      "adopt_eval_testing": {
+        "covered": false,
+        "why": "No AI answer testing mentioned."
+      },
+      "adopt_production_ownership": {
+        "covered": true,
+        "expected": 1,
+        "acceptable": [
+          1
+        ],
+        "evidence": "No team has been named to look after new software tools after a trial ends.",
+        "why": "Explicit negative evidence = Nobody."
+      }
+    }
+  }
+}

@@ -55,11 +55,19 @@ Signed-in users can upload plain text, Markdown, PDF, PNG or JPEG process docume
 | Multi-page PDF with selectable text | Embedded text layer read with `unpdf` (pdf.js, no native binary) | "Extracted embedded PDF text (N pages, $0)" |
 | Multi-page PDF with no text layer (scan) | Refused with a message asking for page images or single-page PDFs | clear error, no crash |
 
-Limits: 4 MB per file, 60,000 characters of text, 5 Textract pages per workspace per rolling 24 hours, and 25 Textract pages across the whole app per rolling 30 days (both limits are capped in SQL, so a caller cannot raise them; a reservation is released if the Textract call fails, so failed attempts do not use quota; at most 0.0375 USD per 30 days) (`reserve_textract_pages`, checked atomically under an advisory lock). Price: $0.0015 per page for synchronous `DetectDocumentText` in us-east-1, from the AWS Price List API (`USE1-SyncTextPagesProcessed`, first 1M pages per month).
+Limits: 4 MB per file, 60,000 characters of text, 20 Textract pages per workspace per rolling 24 hours, and 1,000 Textract pages across the whole app per rolling 30 days (both limits are capped in SQL, so a caller cannot raise them; a reservation is released if the Textract call fails, so failed attempts do not use quota; at most 1.50 USD per 30 days) (`reserve_textract_pages`, checked atomically under an advisory lock). Price: $0.0015 per page for synchronous `DetectDocumentText` in us-east-1, from the AWS Price List API (`USE1-SyncTextPagesProcessed`, first 1M pages per month).
 
 Reports open with a plain-English decision card, and the assessment report, the demo and the VP sign-off page can print or save a one-page executive brief (`window.print()` with an `@media print` stylesheet).
 
 **Permission note:** Amplify Gen 3 has no typed Textract integration. In the default `scoped` role-permissions mode the preview deployment's session policy allows only logs, cache, Bedrock Nova Lite and backend access, so on preview the Textract call is refused and the upload route answers 503 with a clear message (verified Dec 23, 2026). Allowing `textract:DetectDocumentText` needs an IAM decision by the owner (see the phase 4 notes).
+
+## Benchmark
+
+Head-to-head results for plain Amazon Nova Lite vs ResonanceForge, on the sample SOPs and on a held-out set, with scripts, inputs and raw outputs: [docs/benchmark/](docs/benchmark/README.md).
+
+## Usage limits
+
+App-wide and per-workspace limits for AI assists and Textract, with the worst-case monthly cost: [docs/QUOTAS.md](docs/QUOTAS.md).
 
 ## Architecture
 

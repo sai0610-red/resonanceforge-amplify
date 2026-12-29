@@ -1,0 +1,10 @@
+{
+  "set": "food",
+  "repeat": 2,
+  "status": 502,
+  "wallMs": 0,
+  "error": "The model reply could not be read (Expected ',' or ']' after array element in JSON at position 240 (line 1 column 241)).",
+  "response": {
+    "answers": []
+  }
+}

@@ -4,7 +4,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 import globals from "globals";
 
 export default tseslint.config(
-  { ignores: [".next/**", ".amplify/**", "node_modules/**", "next-env.d.ts", "coverage/**"] },
+  { ignores: [".next/**", ".amplify/**", "node_modules/**", "next-env.d.ts", "coverage/**", "docs/benchmark/**"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

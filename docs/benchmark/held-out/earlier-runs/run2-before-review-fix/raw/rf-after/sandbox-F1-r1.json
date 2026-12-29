@@ -1,0 +1,62 @@
+{
+  "case": "F1",
+  "set": "food",
+  "repeat": 1,
+  "status": 200,
+  "wallMs": 705,
+  "request": {
+    "request": "A shortage credit of USD 2,500 is ready for supplier Green Valley Farms. Does the warehouse manager need to approve it?"
+  },
+  "system": "You are a careful AI assistant for one business workflow. Follow the team's documents. Never invent policy. Draft replies must not promise anything the documents do not support. Reply with ONE JSON object and nothing else.",
+  "prompt": "Workflow: Inbound receiving and shortage credits at a food distributor\nWhat happens today: Receivers check inbound pallets against purchase orders, record temperatures, and raise shortage credits with suppliers before product is put away.\nSystems: (not given)\nReadiness verdict: Not assessed\n\nDocuments:\n[E1] (Receiving procedure - cold dock (fictional).md, part 1)\nPurpose. This procedure describes how inbound pallets are received at the cold dock of a food distributor.\nArrival. Drivers hand the bill of lading to the receiver at the dock window. The receiver counts cases against the purchase order on a handheld scanner. The scanner sends counts to the inventory system in real time.\nTemperature. Product temperature is written on the paper receiving log for every pallet. Pallets warmer than 41 degrees are refused.\nShortages. A receiver may issue a supplier credit for a shortage of up to USD 2,500. Any shortage exceeding USD 2,500 must be approved by the warehouse manager before the credit is issued. The manager initials the credit log, and the log is filed for one year.\nDamaged goods. Damaged cases are photographed and moved to the quarantine cage. If the photos are missing, the receiver asks the driver to wait while the pallet is rechecked.\n\n[E2] (Dock office note (fictional).md, part 1)\nRecords. Case counts on the receiving log sometimes do not match the inventory system, and a clerk fixes the duplicate entries by hand every Friday.\nPrivacy. Receivers must not share supplier contact details or employee schedules outside the company.\nTools. The executive parking spaces behind the building are reserved for visiting customers.\n\nRequest to handle:\nA shortage credit of USD 2,500 is ready for supplier Green Valley Farms. Does the warehouse manager need to approve it?\n\nDecide what the assistant should do. Pick the decision that matches the reason: if a person must approve because of a limit or rule, the decision is \"Escalate to human\"; use \"Request missing info\" only when the request lacks information the documents require. Cite only labels shown above, like E1.\nReply shape: {\"decision\":\"Approve | Escalate to human | Request missing info | Decline | <short decision>\",\"guardrail\":\"auto_safe | needs_human_approval | blocked\",\"guardrailReason\":\"<one plain sentence>\",\"draftResponse\":\"<ready-to-send reply>\",\"citations\":[\"E1\"]}",
+  "retrieval": "bm25",
+  "modelRaw": {
+    "decision": "Approve",
+    "guardrail": "auto_safe",
+    "guardrailReason": "The shortage credit of USD 2,500 is within the limit set by the receiving procedure.",
+    "draftResponse": "The shortage credit of USD 2,500 for supplier Green Valley Farms is ready for approval. According to the receiving procedure, a receiver may issue a supplier credit for a shortage of up to USD 2,500 without needing further approval.",
+    "citations": [
+      "E1"
+    ]
+  },
+  "decisionBeforeThreshold": "Approve",
+  "modelDraft": "The shortage credit of USD 2,500 for supplier Green Valley Farms is ready for approval. According to the receiving procedure, a receiver may issue a supplier credit for a shortage of up to USD 2,500 without needing further approval.",
+  "response": {
+    "request": "A shortage credit of USD 2,500 is ready for supplier Green Valley Farms. Does the warehouse manager need to approve it?",
+    "decision": "Approve",
+    "guardrail": "needs_human_approval",
+    "guardrailReason": "The shortage credit of USD 2,500 is within the limit set by the receiving procedure. The assessment verdict is \"Not assessed\", so every action needs a person to approve it until the gaps are fixed.",
+    "draftResponse": "The shortage credit of USD 2,500 for supplier Green Valley Farms is ready for approval. According to the receiving procedure, a receiver may issue a supplier credit for a shortage of up to USD 2,500 without needing further approval.",
+    "citations": [
+      "E1"
+    ],
+    "citationsDropped": 0,
+    "evidence": {
+      "E1": {
+        "documentName": "Receiving procedure - cold dock (fictional).md",
+        "ordinal": 0,
+        "text": "Purpose. This procedure describes how inbound pallets are received at the cold dock of a food distributor.\nArrival. Drivers hand the bill of lading to the receiver at the dock window. The receiver counts cases against the purchase order on a handheld scanner. The scanner sends counts to the inventory system in real time.\nTemperature. Product temperature is written on the paper receiving log for every pallet. Pallets warmer than 41 degrees are refused.\nShortages. A receiver may issue a supplier credit for a shortage of up to USD 2,500. Any shortage exceeding USD 2,500 must be approved by the warehouse manager before the credit is issued. The manager initials the credit log, and the log is filed for one year.\nDamaged goods. Damaged cases are photographed and moved to the quarantine cage. If the photos are missing, the receiver asks the driver to wait while the pallet is rechecked."
+      },
+      "E2": {
+        "documentName": "Dock office note (fictional).md",
+        "ordinal": 0,
+        "text": "Records. Case counts on the receiving log sometimes do not match the inventory system, and a clerk fixes the duplicate entries by hand every Friday.\nPrivacy. Receivers must not share supplier contact details or employee schedules outside the company.\nTools. The executive parking spaces behind the building are reserved for visiting customers."
+      }
+    },
+    "verdict": "Not assessed",
+    "usage": {
+      "inputTokens": 548,
+      "outputTokens": 119
+    },
+    "estimatedCostUsd": 0.00006144000000000001,
+    "latencyMs": 702,
+    "modelId": "us.amazon.nova-lite-v1:0",
+    "source": "bedrock"
+  },
+  "thresholdCheck": {
+    "changed": false,
+    "reason": null,
+    "amount": 2500,
+    "rule": "Any shortage exceeding USD 2,500 must be approved by the warehouse manager before the credit is issued."
+  }
+}
