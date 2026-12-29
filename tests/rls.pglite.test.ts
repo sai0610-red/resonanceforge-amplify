@@ -96,16 +96,16 @@ describe("database: Textract quota and extraction metadata", () => {
     asmA = (await as<{ id: string }>("carol", "insert into public.assessments (org_id, workflow_name, answers) values ($1, 'Returns', '{}') returning id", [orgA]))[0].id;
     expect(orgB).toBeTruthy();
   });
-  it("allows 5 Textract pages per workspace per 24 hours, then refuses", async () => {
-    for (let i = 0; i < 5; i++) {
+  it("allows 20 Textract pages per workspace per 24 hours, then refuses", async () => {
+    for (let i = 0; i < 20; i++) {
       const r = (await as<{ r: { allowed: boolean; used: number; reservation: string } }>("carol", "select public.reserve_textract_pages($1, 1) as r", [orgA]))[0].r;
       expect(r.allowed).toBe(true);
       expect(r.used).toBe(i + 1);
       await as("carol", "select public.settle_textract_pages($1, true)", [r.reservation]);
     }
     const r = (await as<{ r: { allowed: boolean; used: number; limit: number; scope: string } }>("carol", "select public.reserve_textract_pages($1, 1) as r", [orgA]))[0].r;
-    expect(r).toEqual({ allowed: false, used: 5, limit: 5, scope: "workspace" });
-    // A client cannot ask for a higher workspace limit than 5.
+    expect(r).toEqual({ allowed: false, used: 20, limit: 20, scope: "workspace" });
+    // A client cannot ask for a higher workspace limit than 20.
     const r2 = (await as<{ r: { allowed: boolean } }>("carol", "select public.reserve_textract_pages($1, 1, 10, 25) as r", [orgA]))[0].r;
     expect(r2.allowed).toBe(false);
   });
@@ -140,17 +140,17 @@ describe("database: Textract quota and extraction metadata", () => {
     expect(r).toMatchObject({ allowed: true, used: 1 });
     await as("carol", "select public.settle_textract_pages($1, true)", [r.reservation]);
   });
-  it("caps the whole app at 25 Textract pages per rolling 30 days across workspaces", async () => {
+  it("caps the whole app at 1,000 Textract pages per rolling 30 days across workspaces", async () => {
     await db.exec("reset role");
     await db.query("update public.textract_usage set created_at = now() - interval '31 days'");
-    // 25 succeeded pages over the last 30 days, spread over both workspaces and on earlier days.
-    await db.query("insert into public.textract_usage (org_id, pages, status, created_at) select $1, 1, 'succeeded', now() - interval '3 days' from generate_series(1, 13)", [orgA]);
-    await db.query("insert into public.textract_usage (org_id, pages, status, created_at) select $1, 1, 'succeeded', now() - interval '10 days' from generate_series(1, 12)", [orgB]);
+    // 1,000 succeeded pages over the last 30 days, spread over both workspaces and on earlier days.
+    await db.query("insert into public.textract_usage (org_id, pages, status, created_at) select $1, 1, 'succeeded', now() - interval '3 days' from generate_series(1, 500)", [orgA]);
+    await db.query("insert into public.textract_usage (org_id, pages, status, created_at) select $1, 1, 'succeeded', now() - interval '10 days' from generate_series(1, 500)", [orgB]);
     // Released and stale-pending rows do not count.
     await db.query("insert into public.textract_usage (org_id, pages, status) values ($1, 3, 'released'), ($1, 3, 'pending')", [orgB]);
     await db.query("update public.textract_usage set created_at = now() - interval '6 minutes' where status = 'pending'");
     const blocked = (await as<{ r: { allowed: boolean; used: number; limit: number; scope: string } }>("dave", "select public.reserve_textract_pages($1, 1) as r", [orgB]))[0].r;
-    expect(blocked).toEqual({ allowed: false, used: 25, limit: 25, scope: "global" });
+    expect(blocked).toEqual({ allowed: false, used: 1000, limit: 1000, scope: "global" });
     // A client cannot raise the global cap.
     const blocked2 = (await as<{ r: { allowed: boolean } }>("carol", "select public.reserve_textract_pages($1, 1, 5, 1000) as r", [orgA]))[0].r;
     expect(blocked2.allowed).toBe(false);
@@ -158,7 +158,7 @@ describe("database: Textract quota and extraction metadata", () => {
     await db.exec("reset role");
     await db.query("update public.textract_usage set created_at = now() - interval '31 days' where org_id = $1 and created_at < now() - interval '9 days'", [orgB]);
     const ok = (await as<{ r: { allowed: boolean; globalUsed: number } }>("dave", "select public.reserve_textract_pages($1, 1) as r", [orgB]))[0].r;
-    expect(ok).toMatchObject({ allowed: true, globalUsed: 14 });
+    expect(ok).toMatchObject({ allowed: true, globalUsed: 501 });
   });
   it("stores how a document was extracted, defaulting to plain text", async () => {
     await as("carol", "insert into public.evidence_documents (assessment_id, org_id, name, char_count, extractor, page_count, extract_cost_usd) values ($1, $2, 'scan.png', 80, 'amazon-textract', 1, 0.0015)", [asmA, orgA]);

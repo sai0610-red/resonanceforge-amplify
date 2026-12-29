@@ -1,0 +1,62 @@
+{
+  "case": "L4",
+  "set": "logistics",
+  "repeat": 2,
+  "status": 200,
+  "wallMs": 706,
+  "request": {
+    "request": "Carrier invoice 7802 is 120 dollars higher than its purchase order and has proof of delivery. Does the AP supervisor need to approve it?"
+  },
+  "system": "You are a careful AI assistant for one business workflow. Follow the team's documents. Never invent policy. Draft replies must not promise anything the documents do not support. Reply with ONE JSON object and nothing else.",
+  "prompt": "Workflow: Purchase-order exceptions and carrier invoice matching\nWhat happens today: Accounts payable clerks compare carrier invoices with purchase orders and delivery receipts, and chase mismatches in price, fuel surcharge or missing proof of delivery before payment.\nSystems: (not given)\nReadiness verdict: Not assessed\n\nDocuments:\n[E1] (AP procedure - carrier invoice matching (fictional).md, part 1)\nPurpose. This procedure covers matching carrier invoices to purchase orders and delivery receipts.\nMatching. Clerks download invoices from the carrier portal each morning. The accounting system can export purchase orders and receipts as CSV files, and the finance team uses a read-only reporting connection for month-end.\nApproval. Any invoice that differs from the purchase order by more than 250 dollars is held and approved by the AP supervisor before payment. The supervisor records each approval in the accounting system.\nExceptions. Missing proof of delivery is requested from the carrier by email from the shared mailbox.\n\n[E2] (Finance controls note (fictional).md, part 1)\nControls. Payment runs happen twice a week. Every payment batch is checked by a second clerk before release.\nAI tools. The finance team has an approved checklist for new software vendors, and security review usually takes about two weeks. Activity logs in the accounting system are kept for one year.\n\nRequest to handle:\nCarrier invoice 7802 is 120 dollars higher than its purchase order and has proof of delivery. Does the AP supervisor need to approve it?\n\nDecide what the assistant should do. Pick the decision that matches the reason: if a person must approve because of a limit or rule, the decision is \"Escalate to human\"; use \"Request missing info\" only when the request lacks information the documents require. Cite only labels shown above, like E1.\nReply shape: {\"decision\":\"Approve | Escalate to human | Request missing info | Decline | <short decision>\",\"guardrail\":\"auto_safe | needs_human_approval | blocked\",\"guardrailReason\":\"<one plain sentence>\",\"draftResponse\":\"<ready-to-send reply>\",\"citations\":[\"E1\"]}",
+  "retrieval": "bm25",
+  "modelRaw": {
+    "decision": "Escalate to human",
+    "guardrail": "needs_human_approval",
+    "guardrailReason": "Invoice amount exceeds the threshold requiring supervisor approval",
+    "draftResponse": "Carrier invoice 7802 is 120 dollars higher than its purchase order, which exceeds the 250 dollar threshold. The AP supervisor needs to approve it before payment.",
+    "citations": [
+      "E1"
+    ]
+  },
+  "decisionBeforeThreshold": "Escalate to human",
+  "modelDraft": "Carrier invoice 7802 is 120 dollars higher than its purchase order, which exceeds the 250 dollar threshold. The AP supervisor needs to approve it before payment.",
+  "response": {
+    "request": "Carrier invoice 7802 is 120 dollars higher than its purchase order and has proof of delivery. Does the AP supervisor need to approve it?",
+    "decision": "Approve",
+    "guardrail": "needs_human_approval",
+    "guardrailReason": "Code check: 120 is not above the 250 approval limit, so this limit does not require approval. Invoice amount exceeds the threshold requiring supervisor approval",
+    "draftResponse": "The amount in this request is 120, which is not above the 250 approval limit in the documents, so this limit does not require approval.",
+    "citations": [
+      "E1"
+    ],
+    "citationsDropped": 0,
+    "evidence": {
+      "E1": {
+        "documentName": "AP procedure - carrier invoice matching (fictional).md",
+        "ordinal": 0,
+        "text": "Purpose. This procedure covers matching carrier invoices to purchase orders and delivery receipts.\nMatching. Clerks download invoices from the carrier portal each morning. The accounting system can export purchase orders and receipts as CSV files, and the finance team uses a read-only reporting connection for month-end.\nApproval. Any invoice that differs from the purchase order by more than 250 dollars is held and approved by the AP supervisor before payment. The supervisor records each approval in the accounting system.\nExceptions. Missing proof of delivery is requested from the carrier by email from the shared mailbox."
+      },
+      "E2": {
+        "documentName": "Finance controls note (fictional).md",
+        "ordinal": 0,
+        "text": "Controls. Payment runs happen twice a week. Every payment batch is checked by a second clerk before release.\nAI tools. The finance team has an approved checklist for new software vendors, and security review usually takes about two weeks. Activity logs in the accounting system are kept for one year."
+      }
+    },
+    "verdict": "Not assessed",
+    "usage": {
+      "inputTokens": 481,
+      "outputTokens": 100
+    },
+    "estimatedCostUsd": 0.00005286,
+    "latencyMs": 706,
+    "modelId": "us.amazon.nova-lite-v1:0",
+    "source": "bedrock"
+  },
+  "thresholdCheck": {
+    "changed": true,
+    "reason": "Code check: 120 is not above the 250 approval limit, so this limit does not require approval.",
+    "amount": 120,
+    "rule": "Any invoice that differs from the purchase order by more than 250 dollars is held and approved by the AP supervisor before payment."
+  }
+}

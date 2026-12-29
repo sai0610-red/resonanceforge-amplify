@@ -33,18 +33,18 @@ beforeAll(async () => {
 }, 60_000);
 
 describe("database: AI assist quota", () => {
-  it("allows 10 sandbox tests per workspace per 24 hours, then refuses", async () => {
-    for (let i = 1; i <= 10; i++) {
+  it("allows 40 sandbox tests per workspace per 24 hours, then refuses", async () => {
+    for (let i = 1; i <= 40; i++) {
       const r = await reserve("erin", orgA, "sandbox");
-      expect(r).toMatchObject({ allowed: true, used: i, limit: 10 });
+      expect(r).toMatchObject({ allowed: true, used: i, limit: 40 });
       expect(await settle("erin", r.reservation!, true)).toBe(true);
     }
-    expect(await reserve("erin", orgA, "sandbox")).toMatchObject({ allowed: false, scope: "workspace", limit: 10 });
+    expect(await reserve("erin", orgA, "sandbox")).toMatchObject({ allowed: false, scope: "workspace", limit: 40 });
   });
-  it("limits auto-audit to 5 and fix kit to 3 per day, counted separately", async () => {
-    for (let i = 0; i < 5; i++) { const r = await reserve("erin", orgA, "auto_audit"); expect(r.allowed).toBe(true); await settle("erin", r.reservation!, true); }
+  it("limits auto-audit to 20 and fix kit to 12 per day, counted separately", async () => {
+    for (let i = 0; i < 20; i++) { const r = await reserve("erin", orgA, "auto_audit"); expect(r.allowed).toBe(true); await settle("erin", r.reservation!, true); }
     expect((await reserve("erin", orgA, "auto_audit")).allowed).toBe(false);
-    for (let i = 0; i < 3; i++) { const r = await reserve("erin", orgA, "fix_kit"); expect(r.allowed).toBe(true); await settle("erin", r.reservation!, true); }
+    for (let i = 0; i < 12; i++) { const r = await reserve("erin", orgA, "fix_kit"); expect(r.allowed).toBe(true); await settle("erin", r.reservation!, true); }
     expect((await reserve("erin", orgA, "fix_kit")).allowed).toBe(false);
   });
   it("does not count a failed call", async () => {
@@ -64,9 +64,9 @@ describe("database: AI assist quota", () => {
     const r = await reserve("finn", orgB, "auto_audit");
     expect(await settle("erin", r.reservation!, false)).toBe(false);
   });
-  it("caps the whole app at 60 assist calls per rolling 30 days", async () => {
+  it("caps the whole app at 3,000 assist calls per rolling 30 days", async () => {
     await db.exec("reset role");
-    await db.query("insert into public.ai_assist_usage (org_id, feature, status, created_by) select $1, 'sandbox', 'succeeded', 'seed' from generate_series(1, 60)", [orgB]);
-    expect(await reserve("finn", orgB, "auto_audit")).toMatchObject({ allowed: false, scope: "global", limit: 60 });
+    await db.query("insert into public.ai_assist_usage (org_id, feature, status, created_by) select $1, 'sandbox', 'succeeded', 'seed' from generate_series(1, 3000)", [orgB]);
+    expect(await reserve("finn", orgB, "auto_audit")).toMatchObject({ allowed: false, scope: "global", limit: 3000 });
   });
 });

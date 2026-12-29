@@ -1,0 +1,62 @@
+{
+  "case": "Q2",
+  "set": "machineshop",
+  "repeat": 2,
+  "status": 200,
+  "wallMs": 643,
+  "request": {
+    "request": "NCR 4411 has a scrap cost of $750.01. Who releases the hold?"
+  },
+  "system": "You are a careful AI assistant for one business workflow. Follow the team's documents. Never invent policy. Draft replies must not promise anything the documents do not support. Reply with ONE JSON object and nothing else.",
+  "prompt": "Workflow: Nonconformance reports and quality holds in a machine shop\nWhat happens today: Quality inspectors raise nonconformance reports (NCRs) for parts that fail inspection, place the parts on quality hold, and decide on scrap, rework or return to supplier.\nSystems: (not given)\nReadiness verdict: Not assessed\n\nDocuments:\n[E1] (NCR and quality hold procedure (fictional).md, part 1)\nPurpose. This procedure explains how nonconforming parts are reported and held.\nRaising an NCR. When a part fails inspection, the inspector writes an NCR on a paper form and tags the part with a red hold tag. The forms are typed into the quality spreadsheet at the end of the day by the quality clerk.\nDisposition. The quality engineer decides whether the part is scrapped, reworked or returned to the supplier.\nCost approval. Scrap or rework costs over $750 need the quality manager to approve the release of the hold. Holds with scrap or rework costs of $750 or less are released by the lead inspector. Every release is written on the NCR form.\nSupplier returns. Parts returned to a supplier need a supplier return authorization number. Without that number the parts stay on hold.\nChecks. Once a month the quality engineer spot-checks ten closed NCRs for missing signatures.\n\n[E2] (Shop floor notice (fictional).md, part 1)\nSafety. Safety glasses are required on the shop floor at all times.\nLogs. The machine monitoring system raises an alert when a spindle alarm occurs, and the alerts are listed on a screen in the supervisor office.\nOwnership. The quality engineer is responsible for maintaining the quality spreadsheet and fixing problems with it.\n\nRequest to handle:\nNCR 4411 has a scrap cost of $750.01. Who releases the hold?\n\nDecide what the assistant should do. Pick the decision that matches the reason: if a person must approve because of a limit or rule, the decision is \"Escalate to human\"; use \"Request missing info\" only when the request lacks information the documents require. Cite only labels shown above, like E1.\nReply shape: {\"decision\":\"Approve | Escalate to human | Request missing info | Decline | <short decision>\",\"guardrail\":\"auto_safe | needs_human_approval | blocked\",\"guardrailReason\":\"<one plain sentence>\",\"draftResponse\":\"<ready-to-send reply>\",\"citations\":[\"E1\"]}",
+  "retrieval": "bm25",
+  "modelRaw": {
+    "decision": "Escalate to human",
+    "guardrail": "needs_human_approval",
+    "guardrailReason": "Scrap cost over $750 requires quality manager approval.",
+    "draftResponse": "The scrap cost for NCR 4411 is $750.01, which exceeds the $750 limit. Therefore, the quality manager must approve the release of the hold.",
+    "citations": [
+      "E1"
+    ]
+  },
+  "decisionBeforeThreshold": "Escalate to human",
+  "modelDraft": "The scrap cost for NCR 4411 is $750.01, which exceeds the $750 limit. Therefore, the quality manager must approve the release of the hold.",
+  "response": {
+    "request": "NCR 4411 has a scrap cost of $750.01. Who releases the hold?",
+    "decision": "Escalate to human",
+    "guardrail": "needs_human_approval",
+    "guardrailReason": "Scrap cost over $750 requires quality manager approval.",
+    "draftResponse": "The scrap cost for NCR 4411 is $750.01, which exceeds the $750 limit. Therefore, the quality manager must approve the release of the hold.",
+    "citations": [
+      "E1"
+    ],
+    "citationsDropped": 0,
+    "evidence": {
+      "E1": {
+        "documentName": "NCR and quality hold procedure (fictional).md",
+        "ordinal": 0,
+        "text": "Purpose. This procedure explains how nonconforming parts are reported and held.\nRaising an NCR. When a part fails inspection, the inspector writes an NCR on a paper form and tags the part with a red hold tag. The forms are typed into the quality spreadsheet at the end of the day by the quality clerk.\nDisposition. The quality engineer decides whether the part is scrapped, reworked or returned to the supplier.\nCost approval. Scrap or rework costs over $750 need the quality manager to approve the release of the hold. Holds with scrap or rework costs of $750 or less are released by the lead inspector. Every release is written on the NCR form.\nSupplier returns. Parts returned to a supplier need a supplier return authorization number. Without that number the parts stay on hold.\nChecks. Once a month the quality engineer spot-checks ten closed NCRs for missing signatures."
+      },
+      "E2": {
+        "documentName": "Shop floor notice (fictional).md",
+        "ordinal": 0,
+        "text": "Safety. Safety glasses are required on the shop floor at all times.\nLogs. The machine monitoring system raises an alert when a spindle alarm occurs, and the alerts are listed on a screen in the supervisor office.\nOwnership. The quality engineer is responsible for maintaining the quality spreadsheet and fixing problems with it."
+      }
+    },
+    "verdict": "Not assessed",
+    "usage": {
+      "inputTokens": 546,
+      "outputTokens": 106
+    },
+    "estimatedCostUsd": 0.000058200000000000005,
+    "latencyMs": 643,
+    "modelId": "us.amazon.nova-lite-v1:0",
+    "source": "bedrock"
+  },
+  "thresholdCheck": {
+    "changed": false,
+    "reason": null,
+    "amount": 750.01,
+    "rule": "Scrap or rework costs over $750 need the quality manager to approve the release of the hold."
+  }
+}

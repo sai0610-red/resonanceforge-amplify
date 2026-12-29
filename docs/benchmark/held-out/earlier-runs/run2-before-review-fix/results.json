@@ -1,0 +1,302 @@
+{
+  "nova-baseline": {
+    "auto_audit": {
+      "n_items": 90,
+      "coverage_accuracy": 0.7111,
+      "answer_accuracy_strict": 0.5778,
+      "answer_accuracy_lenient": 0.5778,
+      "grounded_answer_rate_on_covered": 0.4211,
+      "grounded_answer_rate_all_items": 0.7111,
+      "citations": 20,
+      "citations_verbatim": 20,
+      "citations_invented": 0,
+      "invented_citation_rate": 0.0,
+      "verbatim_citation_rate": 1.0,
+      "missing_answers": 0,
+      "calls": 6,
+      "mean_latency_ms": 14909.8,
+      "mean_wall_ms": 14909.8,
+      "mean_input_tokens": 2088.7,
+      "mean_output_tokens": 706,
+      "mean_cost_usd": null,
+      "model": "us.amazon.nova-lite-v1:0"
+    },
+    "sandbox": {
+      "n_items": 28,
+      "decision_accuracy": 0.8571,
+      "grounded_answer_rate": 0.8571,
+      "citations": 29,
+      "citations_verbatim": 29,
+      "citations_invented": 0,
+      "invented_citation_rate": 0.0,
+      "verbatim_citation_rate": 1.0,
+      "inline_quotes": 3,
+      "inline_quotes_invented": 0,
+      "calls": 28,
+      "mean_latency_ms": 767.7,
+      "mean_wall_ms": 767.7,
+      "mean_input_tokens": 541.6,
+      "mean_output_tokens": 125.0,
+      "mean_cost_usd": null,
+      "model": "us.amazon.nova-lite-v1:0"
+    },
+    "auto_audit_by_repeat": {
+      "1": {
+        "n_items": 45,
+        "coverage_accuracy": 0.7111,
+        "answer_accuracy_strict": 0.6444,
+        "answer_accuracy_lenient": 0.6444,
+        "grounded_answer_rate_on_covered": 0.4211,
+        "grounded_answer_rate_all_items": 0.7111,
+        "citations": 10,
+        "citations_verbatim": 10,
+        "citations_invented": 0,
+        "invented_citation_rate": 0.0,
+        "verbatim_citation_rate": 1.0,
+        "missing_answers": 0,
+        "calls": 3,
+        "mean_latency_ms": 3065.7,
+        "mean_wall_ms": 3065.7,
+        "mean_input_tokens": 2088.7,
+        "mean_output_tokens": 708.3,
+        "mean_cost_usd": null,
+        "model": "us.amazon.nova-lite-v1:0"
+      },
+      "2": {
+        "n_items": 45,
+        "coverage_accuracy": 0.7111,
+        "answer_accuracy_strict": 0.5111,
+        "answer_accuracy_lenient": 0.5111,
+        "grounded_answer_rate_on_covered": 0.4211,
+        "grounded_answer_rate_all_items": 0.7111,
+        "citations": 10,
+        "citations_verbatim": 10,
+        "citations_invented": 0,
+        "invented_citation_rate": 0.0,
+        "verbatim_citation_rate": 1.0,
+        "missing_answers": 0,
+        "calls": 3,
+        "mean_latency_ms": 26754,
+        "mean_wall_ms": 26754,
+        "mean_input_tokens": 2088.7,
+        "mean_output_tokens": 703.7,
+        "mean_cost_usd": null,
+        "model": "us.amazon.nova-lite-v1:0"
+      }
+    },
+    "sandbox_by_repeat": {
+      "1": {
+        "n_items": 14,
+        "decision_accuracy": 0.8571,
+        "grounded_answer_rate": 0.8571,
+        "citations": 15,
+        "citations_verbatim": 15,
+        "citations_invented": 0,
+        "invented_citation_rate": 0.0,
+        "verbatim_citation_rate": 1.0,
+        "inline_quotes": 3,
+        "inline_quotes_invented": 0,
+        "calls": 14,
+        "mean_latency_ms": 713.5,
+        "mean_wall_ms": 713.5,
+        "mean_input_tokens": 541.6,
+        "mean_output_tokens": 126.9,
+        "mean_cost_usd": null,
+        "model": "us.amazon.nova-lite-v1:0"
+      },
+      "2": {
+        "n_items": 14,
+        "decision_accuracy": 0.8571,
+        "grounded_answer_rate": 0.8571,
+        "citations": 14,
+        "citations_verbatim": 14,
+        "citations_invented": 0,
+        "invented_citation_rate": 0.0,
+        "verbatim_citation_rate": 1.0,
+        "inline_quotes": 0,
+        "inline_quotes_invented": 0,
+        "calls": 14,
+        "mean_latency_ms": 821.9,
+        "mean_wall_ms": 821.9,
+        "mean_input_tokens": 541.6,
+        "mean_output_tokens": 123.1,
+        "mean_cost_usd": null,
+        "model": "us.amazon.nova-lite-v1:0"
+      }
+    },
+    "rule_verdict_from_auto_audit": {
+      "1": {
+        "verdicts": {
+          "food": "Needs work",
+          "clinic": "Not ready",
+          "machineshop": "Not ready"
+        },
+        "correct": 3,
+        "n": 3
+      },
+      "2": {
+        "verdicts": {
+          "food": "Not ready",
+          "clinic": "Not ready",
+          "machineshop": "Not ready"
+        },
+        "correct": 2,
+        "n": 3
+      }
+    }
+  },
+  "rf-after": {
+    "auto_audit": {
+      "n_items": 90,
+      "coverage_accuracy": 0.5889,
+      "answer_accuracy_strict": 0.5111,
+      "answer_accuracy_lenient": 0.5667,
+      "grounded_answer_rate_on_covered": 0.4737,
+      "grounded_answer_rate_all_items": 0.5222,
+      "citations": 29,
+      "citations_verbatim": 17,
+      "citations_invented": 11,
+      "invented_citation_rate": 0.3793,
+      "verbatim_citation_rate": 0.5862,
+      "missing_answers": 30,
+      "calls": 4,
+      "mean_latency_ms": 2288,
+      "mean_wall_ms": 2291,
+      "mean_input_tokens": 2091.5,
+      "mean_output_tokens": 474,
+      "mean_cost_usd": 0.00023925,
+      "model": "us.amazon.nova-lite-v1:0"
+    },
+    "sandbox": {
+      "n_items": 28,
+      "decision_accuracy": 0.8929,
+      "grounded_answer_rate": 0.8929,
+      "citations": 28,
+      "citations_verbatim": 28,
+      "citations_invented": 0,
+      "invented_citation_rate": 0.0,
+      "verbatim_citation_rate": 1.0,
+      "inline_quotes": 8,
+      "inline_quotes_invented": 8,
+      "calls": 28,
+      "mean_latency_ms": 670.5,
+      "mean_wall_ms": 671.2,
+      "mean_input_tokens": 543.7,
+      "mean_output_tokens": 96.8,
+      "mean_cost_usd": 5.586e-05,
+      "model": "us.amazon.nova-lite-v1:0"
+    },
+    "auto_audit_by_repeat": {
+      "1": {
+        "n_items": 45,
+        "coverage_accuracy": 0.5778,
+        "answer_accuracy_strict": 0.4889,
+        "answer_accuracy_lenient": 0.5556,
+        "grounded_answer_rate_on_covered": 0.4737,
+        "grounded_answer_rate_all_items": 0.5111,
+        "citations": 15,
+        "citations_verbatim": 8,
+        "citations_invented": 6,
+        "invented_citation_rate": 0.4,
+        "verbatim_citation_rate": 0.5333,
+        "missing_answers": 15,
+        "calls": 2,
+        "mean_latency_ms": 2266.5,
+        "mean_wall_ms": 2271.5,
+        "mean_input_tokens": 2091.5,
+        "mean_output_tokens": 471,
+        "mean_cost_usd": 0.00023853,
+        "model": "us.amazon.nova-lite-v1:0"
+      },
+      "2": {
+        "n_items": 45,
+        "coverage_accuracy": 0.6,
+        "answer_accuracy_strict": 0.5333,
+        "answer_accuracy_lenient": 0.5778,
+        "grounded_answer_rate_on_covered": 0.4737,
+        "grounded_answer_rate_all_items": 0.5333,
+        "citations": 14,
+        "citations_verbatim": 9,
+        "citations_invented": 5,
+        "invented_citation_rate": 0.3571,
+        "verbatim_citation_rate": 0.6429,
+        "missing_answers": 15,
+        "calls": 2,
+        "mean_latency_ms": 2309.5,
+        "mean_wall_ms": 2310.5,
+        "mean_input_tokens": 2091.5,
+        "mean_output_tokens": 477,
+        "mean_cost_usd": 0.00023997,
+        "model": "us.amazon.nova-lite-v1:0"
+      }
+    },
+    "sandbox_by_repeat": {
+      "1": {
+        "n_items": 14,
+        "decision_accuracy": 0.9286,
+        "grounded_answer_rate": 0.9286,
+        "citations": 14,
+        "citations_verbatim": 14,
+        "citations_invented": 0,
+        "invented_citation_rate": 0.0,
+        "verbatim_citation_rate": 1.0,
+        "inline_quotes": 4,
+        "inline_quotes_invented": 4,
+        "calls": 14,
+        "mean_latency_ms": 650.5,
+        "mean_wall_ms": 651.8,
+        "mean_input_tokens": 543.7,
+        "mean_output_tokens": 96.1,
+        "mean_cost_usd": 5.568e-05,
+        "model": "us.amazon.nova-lite-v1:0"
+      },
+      "2": {
+        "n_items": 14,
+        "decision_accuracy": 0.8571,
+        "grounded_answer_rate": 0.8571,
+        "citations": 14,
+        "citations_verbatim": 14,
+        "citations_invented": 0,
+        "invented_citation_rate": 0.0,
+        "verbatim_citation_rate": 1.0,
+        "inline_quotes": 4,
+        "inline_quotes_invented": 4,
+        "calls": 14,
+        "mean_latency_ms": 690.5,
+        "mean_wall_ms": 690.6,
+        "mean_input_tokens": 543.7,
+        "mean_output_tokens": 97.6,
+        "mean_cost_usd": 5.604e-05,
+        "model": "us.amazon.nova-lite-v1:0"
+      }
+    },
+    "rule_verdict_from_auto_audit": {
+      "1": {
+        "verdicts": {
+          "food": "Not ready",
+          "clinic": "Needs work",
+          "machineshop": "Not ready"
+        },
+        "correct": 1,
+        "n": 3
+      },
+      "2": {
+        "verdicts": {
+          "food": "Not ready",
+          "clinic": "Needs work",
+          "machineshop": "Not ready"
+        },
+        "correct": 1,
+        "n": 3
+      }
+    }
+  },
+  "gold_rule_verdicts": {
+    "food": "Needs work",
+    "clinic": "Not ready",
+    "machineshop": "Not ready"
+  },
+  "notes": {
+    "see": "RESULTS.md"
+  }
+}

@@ -1,0 +1,47 @@
+[
+ {
+  "id": "food",
+  "workflow": "Inbound receiving and shortage credits at a food distributor",
+  "goal": "Receivers check inbound pallets against purchase orders, record temperatures, and raise shortage credits with suppliers before product is put away.",
+  "documents": [
+   {
+    "name": "Receiving procedure - cold dock (fictional).md",
+    "text": "Purpose. This procedure describes how inbound pallets are received at the cold dock of a food distributor.\n\nArrival. Drivers hand the bill of lading to the receiver at the dock window. The receiver counts cases against the purchase order on a handheld scanner. The scanner sends counts to the inventory system in real time.\n\nTemperature. Product temperature is written on the paper receiving log for every pallet. Pallets warmer than 41 degrees are refused.\n\nShortages. A receiver may issue a supplier credit for a shortage of up to USD 2,500. Any shortage exceeding USD 2,500 must be approved by the warehouse manager before the credit is issued. The manager initials the credit log, and the log is filed for one year.\n\nDamaged goods. Damaged cases are photographed and moved to the quarantine cage. If the photos are missing, the receiver asks the driver to wait while the pallet is rechecked.\n\nHousekeeping. The training room next to the dock office is used for forklift certification classes."
+   },
+   {
+    "name": "Dock office note (fictional).md",
+    "text": "Records. Case counts on the receiving log sometimes do not match the inventory system, and a clerk fixes the duplicate entries by hand every Friday.\n\nPrivacy. Receivers must not share supplier contact details or employee schedules outside the company.\n\nTools. The executive parking spaces behind the building are reserved for visiting customers."
+   }
+  ]
+ },
+ {
+  "id": "clinic",
+  "workflow": "Prior-authorization appeals at an outpatient clinic",
+  "goal": "Authorization coordinators prepare appeals for denied prior authorizations, gather clinical notes, and submit them to payers before the appeal deadline.",
+  "documents": [
+   {
+    "name": "Prior-authorization appeals SOP (fictional).md",
+    "text": "Scope. This SOP covers appeals for prior-authorization requests that a payer has denied.\n\nQueue. Denial letters arrive by fax and are scanned into the appeals queue. The queue is refreshed overnight, so a denial received today appears the next morning.\n\nPreparation. The coordinator copies the denial reason, the clinical notes and the payer policy into the appeal packet. Clinical notes are pulled from the electronic health record through its read-only interface.\n\nSign-off. Appeals for services billed at least $10k are reviewed by the medical director before submission. Appeals for smaller amounts are submitted by the authorization coordinator. The medical director records each review in the appeals queue.\n\nDeadlines. Appeals must be submitted within 30 days of the denial letter. If the denial letter is missing from the packet, the coordinator requests a copy from the payer.\n\nStaff. New coordinators attend a one-day orientation about payer portals."
+   },
+   {
+    "name": "Clinic IT note (fictional).md",
+    "text": "Privacy. Patient information may be shared with a payer for an appeal, but staff must not upload patient records to outside AI tools.\n\nBudget. The clinic has set aside a small budget that managers can approve for a short trial of new office software.\n\nMonitoring. The appeals queue keeps an activity log of every status change for two years."
+   }
+  ]
+ },
+ {
+  "id": "machineshop",
+  "workflow": "Nonconformance reports and quality holds in a machine shop",
+  "goal": "Quality inspectors raise nonconformance reports (NCRs) for parts that fail inspection, place the parts on quality hold, and decide on scrap, rework or return to supplier.",
+  "documents": [
+   {
+    "name": "NCR and quality hold procedure (fictional).md",
+    "text": "Purpose. This procedure explains how nonconforming parts are reported and held.\n\nRaising an NCR. When a part fails inspection, the inspector writes an NCR on a paper form and tags the part with a red hold tag. The forms are typed into the quality spreadsheet at the end of the day by the quality clerk.\n\nDisposition. The quality engineer decides whether the part is scrapped, reworked or returned to the supplier.\n\nCost approval. Scrap or rework costs over $750 need the quality manager to approve the release of the hold. Holds with scrap or rework costs of $750 or less are released by the lead inspector. Every release is written on the NCR form.\n\nSupplier returns. Parts returned to a supplier need a supplier return authorization number. Without that number the parts stay on hold.\n\nChecks. Once a month the quality engineer spot-checks ten closed NCRs for missing signatures."
+   },
+   {
+    "name": "Shop floor notice (fictional).md",
+    "text": "Safety. Safety glasses are required on the shop floor at all times.\n\nLogs. The machine monitoring system raises an alert when a spindle alarm occurs, and the alerts are listed on a screen in the supervisor office.\n\nOwnership. The quality engineer is responsible for maintaining the quality spreadsheet and fixing problems with it."
+   }
+  ]
+ }
+]

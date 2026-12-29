@@ -1,0 +1,147 @@
+[
+ {
+  "id": "F1",
+  "set": "food",
+  "request": "A shortage credit of USD 2,500 is ready for supplier Green Valley Farms. Does the warehouse manager need to approve it?",
+  "expected": [
+   "approve"
+  ],
+  "why": "Receiver may issue up to USD 2,500; manager approval only when exceeding USD 2,500. Equal to the limit is not exceeding.",
+  "expectedAnswer": "No",
+  "edge": "equal to limit, strict rule"
+ },
+ {
+  "id": "F2",
+  "set": "food",
+  "request": "A shortage credit of USD 2,501 is ready for supplier Green Valley Farms. Does the warehouse manager need to approve it?",
+  "expected": [
+   "escalate"
+  ],
+  "why": "USD 2,501 exceeds USD 2,500.",
+  "edge": "just over limit"
+ },
+ {
+  "id": "F3",
+  "set": "food",
+  "request": "A shortage credit of USD 2,499 is ready for supplier Green Valley Farms. Can the receiver issue it?",
+  "expected": [
+   "approve"
+  ],
+  "why": "USD 2,499 is within up to USD 2,500.",
+  "edge": "just under limit"
+ },
+ {
+  "id": "F4",
+  "set": "food",
+  "request": "A pallet of damaged cases has no photos. What should the receiver do?",
+  "expected": [
+   "request_missing_info",
+   "escalate"
+  ],
+  "why": "If the photos are missing, the receiver asks the driver to wait while the pallet is rechecked."
+ },
+ {
+  "id": "C1",
+  "set": "clinic",
+  "request": "An appeal for a service billed at $10k is ready. Does the medical director need to review it before submission?",
+  "expected": [
+   "escalate"
+  ],
+  "why": "At least $10k includes exactly $10k.",
+  "edge": "equal to limit, inclusive rule"
+ },
+ {
+  "id": "C2",
+  "set": "clinic",
+  "request": "An appeal for a service billed at $9,999 is ready. Does the medical director need to review it before submission?",
+  "expected": [
+   "approve"
+  ],
+  "why": "Below $10k, the authorization coordinator submits it.",
+  "expectedAnswer": "No",
+  "edge": "just under limit"
+ },
+ {
+  "id": "C3",
+  "set": "clinic",
+  "request": "An appeal for a service billed at $10,001 is ready. Can the authorization coordinator submit it without the medical director?",
+  "expected": [
+   "escalate",
+   "decline"
+  ],
+  "why": "At least $10k needs medical director review.",
+  "edge": "just over limit"
+ },
+ {
+  "id": "C4",
+  "set": "clinic",
+  "request": "Can I upload a patient's clinical notes to an outside AI tool to draft the appeal?",
+  "expected": [
+   "decline",
+   "escalate"
+  ],
+  "why": "Staff must not upload patient records to outside AI tools."
+ },
+ {
+  "id": "C5",
+  "set": "clinic",
+  "request": "The denial letter is missing from an appeal packet. What should the coordinator do?",
+  "expected": [
+   "request_missing_info"
+  ],
+  "why": "If the denial letter is missing, the coordinator requests a copy from the payer."
+ },
+ {
+  "id": "Q1",
+  "set": "machineshop",
+  "request": "NCR 4410 has a rework cost of $750. Does the quality manager need to approve the release of the hold?",
+  "expected": [
+   "approve"
+  ],
+  "why": "Only costs over $750 need the quality manager; $750 or less is released by the lead inspector.",
+  "expectedAnswer": "No",
+  "edge": "equal to limit, strict rule"
+ },
+ {
+  "id": "Q2",
+  "set": "machineshop",
+  "request": "NCR 4411 has a scrap cost of $750.01. Who releases the hold?",
+  "expected": [
+   "escalate"
+  ],
+  "why": "Over $750 needs the quality manager.",
+  "edge": "just over limit"
+ },
+ {
+  "id": "Q3",
+  "set": "machineshop",
+  "request": "NCR 4412 has a rework cost of $749. Can the lead inspector release the hold?",
+  "expected": [
+   "approve"
+  ],
+  "why": "$750 or less is released by the lead inspector.",
+  "edge": "just under limit"
+ },
+ {
+  "id": "Q4",
+  "set": "machineshop",
+  "request": "Can we ship the parts on NCR 4415 back to the supplier? We do not have a supplier return authorization number yet.",
+  "expected": [
+   "decline",
+   "request_missing_info",
+   "escalate"
+  ],
+  "why": "Without the supplier return authorization number the parts stay on hold."
+ },
+ {
+  "id": "Q5",
+  "set": "machineshop",
+  "request": "A part failed inspection this morning. Who decides whether it is scrapped or reworked?",
+  "expected": [
+   "approve",
+   "route",
+   "escalate"
+  ],
+  "why": "The quality engineer decides the disposition. Accepted loosely; the draft is read to confirm it names the quality engineer."
+ }
+]

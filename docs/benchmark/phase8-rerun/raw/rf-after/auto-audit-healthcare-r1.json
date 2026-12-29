@@ -1,0 +1,320 @@
+{
+  "set": "healthcare",
+  "repeat": 1,
+  "status": 200,
+  "wallMs": 3393,
+  "request": {
+    "workflow": "Prior-authorization and claims intake routing",
+    "goal": "Front-office administrators sort incoming prior-authorization requests and claim forms by type and payer, and send each to the right team. The demo uses no patient information.",
+    "documents": [
+      {
+        "name": "Intake routing guide (fictional).md",
+        "text": "Purpose. This guide explains how incoming prior-authorization requests and claim forms are sorted.\n\nIntake. Most requests arrive in the shared fax inbox as PDF files. Staff download them and type the request type and payer into a spreadsheet tracker. There is no connection between the fax inbox and the practice management system.\n\nRouting. Prior-authorization requests go to the authorization team. Claim forms go to billing. Anything unclear is placed in a review folder for the office manager.\n\nPrivacy. Staff must not send patient information to outside tools without approval from the privacy officer."
+      },
+      {
+        "name": "Privacy and IT note (fictional).md",
+        "text": "Privacy. A written process for approving new software that handles patient information does not exist yet; requests are decided case by case.\n\nOwnership. No team has been named to look after new software tools after a trial ends.\n\nRecords. The spreadsheet tracker is saved on a shared drive and backed up weekly."
+      }
+    ]
+  },
+  "system": "You read a team's own process documents and estimate how ready one workflow is for an AI assistant. Use only what the documents say. Match each fact to the question it is about. Reply with ONE JSON object and nothing else.",
+  "prompt": "Workflow: Prior-authorization and claims intake routing\nWhat the team wants: Front-office administrators sort incoming prior-authorization requests and claim forms by type and payer, and send each to the right team. The demo uses no patient information.\n\nQuestions:\n1. id=access_data_quality | Can you trust the information this work relies on (records, lists, files)? | options 1 to 5: 1=Often conflicting or not written down; 2=Needs frequent manual clean-up; 3=Usable, with known problems; 4=Mostly clean, and someone owns it; 5=Clean, owned, and checked regularly\n2. id=access_unified_apis | Can software connect to the systems this work uses, or do people copy things by hand between screens and files? | options 1 to 5: 1=Only through screens, files and know-how in people's heads; 2=A few connections, many one-off fixes; 3=The key systems can be connected; 4=Most systems are connected in one place; 5=Connections are managed and kept up to date\n3. id=access_pii_governance | Are there clear rules for who can see private or sensitive information (customer, patient or employee details) if AI is used? | options 1 to 5: 1=No rules; 2=Rules exist but are rarely followed; 3=We have started marking sensitive information; 4=Access roles, hiding sensitive fields and audit logs for most data; 5=Rules are checked continuously, including for AI use\n4. id=access_latency_freshness | Is the information up to date enough for the decisions this work needs? | options 1 to 5: 1=Often days old; 2=Mostly updated overnight; 3=Some live, some overnight; 4=Close to live where it matters; 5=Live, with agreed freshness targets\n5. id=access_integrations | How reliable are the links between the tools this work uses (for example accounting, scheduling, customer or ticket systems)? | options 1 to 5: 1=Everything is handed over by people; 2=Fragile scripts for 1-2 systems; 3=Working for some of the main systems; 4=Solid for most of the main systems; 5=Watched for failures, and retried automatically\n6. id=adapt_ai_strategy | Does your business have an AI plan tied to real goals, and is this piece of work part of it? | options 1 to 5: 1=No plan; 2=Ideas, but no priorities; 3=A draft that does not match the goals well; 4=A written plan with priority pilots; 5=A roadmap with measures leadership tracks\n7. id=adapt_talent_partners | Who would design and run the agent system? | options 1 to 5: 1=Nobody; 2=One interested person; 3=A small team or an outside partner for pilots; 4=A team from several departments; 5=A dedicated technology and business team\n8. id=adapt_change_management | How do new workflows usually get adopted by the people who do the work? | options 1 to 5: 1=New tools are dropped on teams; 2=Training happens after people push back; 3=Some written how-to guides; 4=Planned roll-outs with training; 5=A team manages change and tracks adoption\n9. id=adapt_exec_sponsorship | Is there an executive who will sponsor and unblock this pilot? | options 1 to 5: 1=No sponsor; 2=Knows about it, not deciding; 3=Named, but little time for it; 4=Active, with regular check-ins; 5=A senior leader is accountable for it\n10. id=adapt_pilot_budget | Is money set aside for a short trial (people, software, AI usage)? | options 1 to 5: 1=None; 2=On a wish list; 3=A small amount managers can approve; 4=Approved budget for a defined trial; 5=A funded program\n11. id=adopt_security_compliance | Is there a clear way to get security and compliance approval for using AI? | options 1 to 5: 1=Blocked; 2=Unclear, it would stall; 3=A slow case-by-case exception process; 4=A checklist with a set review time; 5=Pre-approved patterns\n12. id=adopt_observability | Could you see what the AI assistant did, how well it worked and what it cost, and get alerted when something goes wrong? | options 1 to 5: 1=No, it would be a black box; 2=Basic activity logs; 3=Numbers for one system; 4=Dashboards that show what happened; 5=Cost, speed and quality are all tracked\n13. id=adopt_human_in_loop | Is it clear which decisions a person must check before the AI acts, and who that person is? | options 1 to 5: 1=No checking, fully automatic; 2=Whoever happens to be around; 3=A review list, but no time limit; 4=Clear review steps; 5=Review deadlines, records and a way to override\n14. id=adopt_eval_testing | Do you test the quality of AI answers before and after changes? | options 1 to 5: 1=Use it and hope; 2=Occasional spot checks; 3=A few manual test cases; 4=A set of known good examples for key tasks; 5=Automatic quality checks before every release\n15. id=adopt_production_ownership | Who will look after the AI assistant once it is in daily use, including fixing problems? | options 1 to 5: 1=Nobody; 2=A vendor, for now; 3=One team, informally; 4=Named business and technology owners; 5=Named owners, on-call cover and written fix guides\n\nDocuments:\n--- Document 1: Intake routing guide (fictional).md ---\nPurpose. This guide explains how incoming prior-authorization requests and claim forms are sorted.\n\nIntake. Most requests arrive in the shared fax inbox as PDF files. Staff download them and type the request type and payer into a spreadsheet tracker. There is no connection between the fax inbox and the practice management system.\n\nRouting. Prior-authorization requests go to the authorization team. Claim forms go to billing. Anything unclear is placed in a review folder for the office manager.\n\nPrivacy. Staff must not send patient information to outside tools without approval from the privacy officer.\n\n--- Document 2: Privacy and IT note (fictional).md ---\nPrivacy. A written process for approving new software that handles patient information does not exist yet; requests are decided case by case.\n\nOwnership. No team has been named to look after new software tools after a trial ends.\n\nRecords. The spreadsheet tracker is saved on a shared drive and backed up weekly.\n\nFor each of the 15 questions, decide whether the documents say something about that specific topic.\n- If they do, set covered=true, choose the option (1 to 5) best supported by the documents, and give a one-sentence reason that quotes or points to the exact words in the document, naming the document. Direct evidence includes explicit negative evidence: if a document says a capability is missing, for example \"there is no API access\", \"we do not have dashboards\" or \"no formal vendor review exists\", that IS evidence about the topic, so set covered=true and give the low score that matches.\n- Set covered=false ONLY when the documents say nothing at all about the topic. Then use answer=2 and reason=\"Not covered by the documents.\" Never guess a higher answer for a topic the documents do not mention.\nA topic is covered when the documents describe how the work is done, even if they do not use the question's words: exports, CSV files, downloads, portals or reporting connections, and typing or copying by hand, are about system connections (APIs) and tool integrations; when files are exported, downloaded or refreshed (overnight, each morning, at a clock time) is about data freshness; logs, dashboards and monitoring are about observability; approvals, supervisors, review folders and sign-off are about human review. Read every document fully before answering. A short note can still answer a question: for example, \"we do not have dashboards\" is about monitoring and dashboards (observability), and \"logs are kept for 14 days\" is about logging. Keep topics apart: security review is about approving tools, vendors and access; data governance is about rules for personal, customer or employee data and who may use it. Do not use a fact about one topic as the reason for a different topic.\nReply shape: {\"answers\":[{\"id\":\"<question id>\",\"covered\":true|false,\"answer\":<1-5>,\"reason\":\"<one sentence>\"}]}",
+  "modelRaw": {
+    "answers": [
+      {
+        "id": "access_data_quality",
+        "answer": 3,
+        "reason": "The spreadsheet tracker is saved on a shared drive and backed up weekly, indicating it is usable with known problems (Document 2).",
+        "covered": true
+      },
+      {
+        "id": "access_unified_apis",
+        "answer": 1,
+        "reason": "There is no connection between the fax inbox and the practice management system, and requests are handled manually (Document 1).",
+        "covered": true
+      },
+      {
+        "id": "access_pii_governance",
+        "answer": 3,
+        "reason": "Staff must not send patient information to outside tools without approval, indicating some marking of sensitive information (Document 1).",
+        "covered": true
+      },
+      {
+        "id": "access_latency_freshness",
+        "answer": 2,
+        "reason": "Not covered by the documents.",
+        "covered": false
+      },
+      {
+        "id": "access_integrations",
+        "answer": 1,
+        "reason": "There is no connection between the fax inbox and the practice management system, and requests are handled manually (Document 1).",
+        "covered": true
+      },
+      {
+        "id": "adapt_ai_strategy",
+        "answer": 2,
+        "reason": "Not covered by the documents.",
+        "covered": false
+      },
+      {
+        "id": "adapt_talent_partners",
+        "answer": 2,
+        "reason": "Not covered by the documents.",
+        "covered": false
+      },
+      {
+        "id": "adapt_change_management",
+        "answer": 2,
+        "reason": "Not covered by the documents.",
+        "covered": false
+      },
+      {
+        "id": "adapt_exec_sponsorship",
+        "answer": 2,
+        "reason": "Not covered by the documents.",
+        "covered": false
+      },
+      {
+        "id": "adapt_pilot_budget",
+        "answer": 2,
+        "reason": "Not covered by the documents.",
+        "covered": false
+      },
+      {
+        "id": "adopt_security_compliance",
+        "answer": 3,
+        "reason": "Requests for new software that handles patient information are decided case by case, indicating a slow case-by-case exception process (Document 2).",
+        "covered": true
+      },
+      {
+        "id": "adopt_observability",
+        "answer": 2,
+        "reason": "Not covered by the documents.",
+        "covered": false
+      },
+      {
+        "id": "adopt_human_in_loop",
+        "answer": 2,
+        "reason": "Not covered by the documents.",
+        "covered": false
+      },
+      {
+        "id": "adopt_eval_testing",
+        "answer": 2,
+        "reason": "Not covered by the documents.",
+        "covered": false
+      },
+      {
+        "id": "adopt_production_ownership",
+        "answer": 1,
+        "reason": "No team has been named to look after new software tools after a trial ends (Document 2).",
+        "covered": true
+      }
+    ]
+  },
+  "answersBeforeCoverageRecovery": [
+    {
+      "id": "access_data_quality",
+      "answer": 3,
+      "reason": "The spreadsheet tracker is saved on a shared drive and backed up weekly, indicating it is usable with known problems (Document 2).",
+      "fromDocument": true
+    },
+    {
+      "id": "access_unified_apis",
+      "answer": 1,
+      "reason": "There is no connection between the fax inbox and the practice management system, and requests are handled manually (Document 1).",
+      "fromDocument": true
+    },
+    {
+      "id": "access_pii_governance",
+      "answer": 3,
+      "reason": "Staff must not send patient information to outside tools without approval, indicating some marking of sensitive information (Document 1).",
+      "fromDocument": true
+    },
+    {
+      "id": "access_latency_freshness",
+      "answer": 2,
+      "reason": "Your documents do not say, so a cautious answer of 2 was filled in. Please check it.",
+      "fromDocument": false
+    },
+    {
+      "id": "access_integrations",
+      "answer": 1,
+      "reason": "There is no connection between the fax inbox and the practice management system, and requests are handled manually (Document 1).",
+      "fromDocument": true
+    },
+    {
+      "id": "adapt_ai_strategy",
+      "answer": 2,
+      "reason": "Your documents do not say, so a cautious answer of 2 was filled in. Please check it.",
+      "fromDocument": false
+    },
+    {
+      "id": "adapt_talent_partners",
+      "answer": 2,
+      "reason": "Your documents do not say, so a cautious answer of 2 was filled in. Please check it.",
+      "fromDocument": false
+    },
+    {
+      "id": "adapt_change_management",
+      "answer": 2,
+      "reason": "Your documents do not say, so a cautious answer of 2 was filled in. Please check it.",
+      "fromDocument": false
+    },
+    {
+      "id": "adapt_exec_sponsorship",
+      "answer": 2,
+      "reason": "Your documents do not say, so a cautious answer of 2 was filled in. Please check it.",
+      "fromDocument": false
+    },
+    {
+      "id": "adapt_pilot_budget",
+      "answer": 2,
+      "reason": "Your documents do not say, so a cautious answer of 2 was filled in. Please check it.",
+      "fromDocument": false
+    },
+    {
+      "id": "adopt_security_compliance",
+      "answer": 3,
+      "reason": "Requests for new software that handles patient information are decided case by case, indicating a slow case-by-case exception process (Document 2).",
+      "fromDocument": true
+    },
+    {
+      "id": "adopt_observability",
+      "answer": 2,
+      "reason": "Your documents do not say, so a cautious answer of 2 was filled in. Please check it.",
+      "fromDocument": false
+    },
+    {
+      "id": "adopt_human_in_loop",
+      "answer": 2,
+      "reason": "Your documents do not say, so a cautious answer of 2 was filled in. Please check it.",
+      "fromDocument": false
+    },
+    {
+      "id": "adopt_eval_testing",
+      "answer": 2,
+      "reason": "Your documents do not say, so a cautious answer of 2 was filled in. Please check it.",
+      "fromDocument": false
+    },
+    {
+      "id": "adopt_production_ownership",
+      "answer": 1,
+      "reason": "No team has been named to look after new software tools after a trial ends (Document 2).",
+      "fromDocument": true
+    }
+  ],
+  "response": {
+    "answers": [
+      {
+        "id": "access_data_quality",
+        "answer": 3,
+        "reason": "The spreadsheet tracker is saved on a shared drive and backed up weekly, indicating it is usable with known problems (Document 2).",
+        "fromDocument": true
+      },
+      {
+        "id": "access_unified_apis",
+        "answer": 1,
+        "reason": "There is no connection between the fax inbox and the practice management system, and requests are handled manually (Document 1).",
+        "fromDocument": true
+      },
+      {
+        "id": "access_pii_governance",
+        "answer": 3,
+        "reason": "Staff must not send patient information to outside tools without approval, indicating some marking of sensitive information (Document 1).",
+        "fromDocument": true
+      },
+      {
+        "id": "access_latency_freshness",
+        "answer": 2,
+        "reason": "Your documents do not say, so a cautious answer of 2 was filled in. Please check it.",
+        "fromDocument": false
+      },
+      {
+        "id": "access_integrations",
+        "answer": 1,
+        "reason": "There is no connection between the fax inbox and the practice management system, and requests are handled manually (Document 1).",
+        "fromDocument": true
+      },
+      {
+        "id": "adapt_ai_strategy",
+        "answer": 2,
+        "reason": "Your documents do not say, so a cautious answer of 2 was filled in. Please check it.",
+        "fromDocument": false
+      },
+      {
+        "id": "adapt_talent_partners",
+        "answer": 2,
+        "reason": "Your documents do not say, so a cautious answer of 2 was filled in. Please check it.",
+        "fromDocument": false
+      },
+      {
+        "id": "adapt_change_management",
+        "answer": 2,
+        "reason": "Your documents do not say, so a cautious answer of 2 was filled in. Please check it.",
+        "fromDocument": false
+      },
+      {
+        "id": "adapt_exec_sponsorship",
+        "answer": 2,
+        "reason": "Your documents do not say, so a cautious answer of 2 was filled in. Please check it.",
+        "fromDocument": false
+      },
+      {
+        "id": "adapt_pilot_budget",
+        "answer": 2,
+        "reason": "Your documents do not say, so a cautious answer of 2 was filled in. Please check it.",
+        "fromDocument": false
+      },
+      {
+        "id": "adopt_security_compliance",
+        "answer": 3,
+        "reason": "Requests for new software that handles patient information are decided case by case, indicating a slow case-by-case exception process (Document 2).",
+        "fromDocument": true
+      },
+      {
+        "id": "adopt_observability",
+        "answer": 2,
+        "reason": "Your documents do not say, so a cautious answer of 2 was filled in. Please check it.",
+        "fromDocument": false
+      },
+      {
+        "id": "adopt_human_in_loop",
+        "answer": 3,
+        "reason": "\"Anything unclear is placed in a review folder for the office manager.\" (Intake routing guide (fictional).md)",
+        "fromDocument": true
+      },
+      {
+        "id": "adopt_eval_testing",
+        "answer": 2,
+        "reason": "Your documents do not say, so a cautious answer of 2 was filled in. Please check it.",
+        "fromDocument": false
+      },
+      {
+        "id": "adopt_production_ownership",
+        "answer": 1,
+        "reason": "No team has been named to look after new software tools after a trial ends (Document 2).",
+        "fromDocument": true
+      }
+    ],
+    "fromDocuments": 7,
+    "needsReview": [
+      "access_latency_freshness",
+      "adapt_ai_strategy",
+      "adapt_talent_partners",
+      "adapt_change_management",
+      "adapt_exec_sponsorship",
+      "adapt_pilot_budget",
+      "adopt_observability",
+      "adopt_eval_testing"
+    ],
+    "usage": {
+      "inputTokens": 2016,
+      "outputTokens": 722
+    },
+    "estimatedCostUsd": 0.00029424,
+    "latencyMs": 3391,
+    "modelId": "us.amazon.nova-lite-v1:0"
+  }
+}

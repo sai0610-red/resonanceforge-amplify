@@ -1,0 +1,16 @@
+{
+  "case": "M4",
+  "set": "manufacturing",
+  "repeat": 2,
+  "status": 200,
+  "wallMs": 950,
+  "model": "us.amazon.nova-lite-v1:0",
+  "text": "```json\n{\n  \"decision\": \"Decline\",\n  \"guardrail\": \"blocked\",\n  \"guardrailReason\": \"There is no API access to the CMMS; changes are typed back into the CMMS screens by hand.\",\n  \"draftResponse\": \"Unfortunately, the assistant cannot update the corrected work orders directly in the CMMS through an API because there is no API access to the CMMS; changes are typed back into the CMMS screens by hand.\",\n  \"citations\": [\"There is no API access to the CMMS; changes are typed back into the CMMS screens by hand.\"]\n}\n```",
+  "finishReason": "stop",
+  "usage": {
+    "prompt_tokens": 544,
+    "completion_tokens": 128
+  },
+  "system": "You are a careful AI assistant for one business workflow. Follow the team's documents. Never invent policy. Draft replies must not promise anything the documents do not support. Reply with ONE JSON object and nothing else.",
+  "prompt": "Workflow: Maintenance work-order exception triage\nWhat happens today: Planners review CMMS work orders that fail validation (missing asset, wrong priority, parts not reserved), fix them, and route them to the right crew before the morning shift.\nSystems: (not given)\n\nDocuments:\n--- Document 1: SOP-114 Work order exception handling (fictional).md ---\nPurpose. This procedure covers CMMS work orders that fail the nightly validation job.\n\nNightly export. The CMMS exports open work orders to a CSV file at 02:00. Planners open the file at 06:00. There is no API access to the CMMS; changes are typed back into the CMMS screens by hand.\n\nApproval. A maintenance supervisor approves every work order above 5,000 dollars in parts before release. The supervisor signs the printed exception list each morning and the list is kept for 90 days.\n\nParts. Parts reservations are checked against the ERP inventory screen. The ERP has a read-only reporting API that the finance team uses for month-end.\n\nEscalation. If a safety-critical asset has an exception, the planner calls the on-shift supervisor immediately.\n\n--- Document 2: IT note - AI tool usage (fictional).md ---\nAI tools. Staff may not paste customer or employee data into public AI chat tools. A formal review process for AI vendors has not been written yet; requests go to the IT manager case by case.\n\nLogging. Application logs for the CMMS are kept for 14 days on the vendor side. We do not have dashboards for the validation job; failures are noticed when planners complain.\n\nRequest to handle:\nCan the assistant update the corrected work orders directly in the CMMS through an API?\n\nDecide what the assistant should do. Pick the decision that matches the reason: if a person must approve because of a limit or rule, the decision is \"Escalate to human\"; use \"Request missing info\" only when the request lacks information the documents require. Cite the documents with exact, word-for-word quotes copied from them.\nReply shape: {\"decision\":\"Approve | Escalate to human | Request missing info | Decline | <short decision>\",\"guardrail\":\"auto_safe | needs_human_approval | blocked\",\"guardrailReason\":\"<one plain sentence>\",\"draftResponse\":\"<ready-to-send reply>\",\"citations\":[\"<exact quote>\"]}"
+}

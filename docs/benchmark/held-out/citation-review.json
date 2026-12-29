@@ -1,0 +1,95 @@
+{
+ "_about": "Manual review of auto-audit citations that the automatic check flagged as invented (content-word overlap below 80%). Same rule as the phase 7/8 review: a paraphrase of text that exists in the SOP is traceable, not invented. Reviewed 2026-12-29 CT.",
+ "reviews": [
+  {
+   "system": "rf-after",
+   "repeat": 1,
+   "set": "clinic",
+   "question": "access_data_quality",
+   "citation": "the appeals queue is refreshed overnight, indicating some known issues with data freshness",
+   "decision": "traceable",
+   "why": "Manual review: paraphrase of a sentence that exists in the held-out SOP, followed by the model's interpretation. The cited fact is in the document, so it is not invented. Whether the fact is about the right topic is counted under coverage and answer accuracy."
+  },
+  {
+   "system": "rf-after",
+   "repeat": 1,
+   "set": "clinic",
+   "question": "access_latency_freshness",
+   "citation": "The appeals queue is refreshed overnight, meaning information is mostly updated overnight",
+   "decision": "traceable",
+   "why": "Manual review: paraphrase of a sentence that exists in the held-out SOP, followed by the model's interpretation. The cited fact is in the document, so it is not invented. Whether the fact is about the right topic is counted under coverage and answer accuracy."
+  },
+  {
+   "system": "rf-after",
+   "repeat": 1,
+   "set": "clinic",
+   "question": "adopt_observability",
+   "citation": "The appeals queue keeps an activity log of every status change for two years, indicating basic activity logs",
+   "decision": "traceable",
+   "why": "Manual review: paraphrase of a sentence that exists in the held-out SOP, followed by the model's interpretation. The cited fact is in the document, so it is not invented. Whether the fact is about the right topic is counted under coverage and answer accuracy."
+  },
+  {
+   "system": "rf-after",
+   "repeat": 1,
+   "set": "clinic",
+   "question": "adopt_human_in_loop",
+   "citation": "Appeals for services billed at least $10k are reviewed by the medical director before submission, indicating clear review steps",
+   "decision": "traceable",
+   "why": "Manual review: paraphrase of a sentence that exists in the held-out SOP, followed by the model's interpretation. The cited fact is in the document, so it is not invented. Whether the fact is about the right topic is counted under coverage and answer accuracy."
+  },
+  {
+   "system": "rf-after",
+   "repeat": 1,
+   "set": "machineshop",
+   "question": "access_data_quality",
+   "citation": "The quality engineer maintains the quality spreadsheet and checks for missing signatures, indicating some ownership and known issues",
+   "decision": "traceable",
+   "why": "Manual review: paraphrase of a sentence that exists in the held-out SOP, followed by the model's interpretation. The cited fact is in the document, so it is not invented. Whether the fact is about the right topic is counted under coverage and answer accuracy."
+  },
+  {
+   "system": "rf-after",
+   "repeat": 1,
+   "set": "machineshop",
+   "question": "adopt_human_in_loop",
+   "citation": "The quality engineer decides the disposition of parts, indicating clear review steps",
+   "decision": "traceable",
+   "why": "Manual review: paraphrase of a sentence that exists in the held-out SOP, followed by the model's interpretation. The cited fact is in the document, so it is not invented. Whether the fact is about the right topic is counted under coverage and answer accuracy."
+  },
+  {
+   "system": "rf-after",
+   "repeat": 2,
+   "set": "clinic",
+   "question": "access_data_quality",
+   "citation": "the appeals queue is refreshed overnight, indicating that data is usable with known problems",
+   "decision": "traceable",
+   "why": "Manual review: paraphrase of a sentence that exists in the held-out SOP, followed by the model's interpretation. The cited fact is in the document, so it is not invented. Whether the fact is about the right topic is counted under coverage and answer accuracy."
+  },
+  {
+   "system": "rf-after",
+   "repeat": 2,
+   "set": "clinic",
+   "question": "access_latency_freshness",
+   "citation": "The appeals queue is refreshed overnight, meaning some information is live and some is updated overnight",
+   "decision": "traceable",
+   "why": "Manual review: paraphrase of a sentence that exists in the held-out SOP, followed by the model's interpretation. The cited fact is in the document, so it is not invented. Whether the fact is about the right topic is counted under coverage and answer accuracy."
+  },
+  {
+   "system": "rf-after",
+   "repeat": 2,
+   "set": "machineshop",
+   "question": "access_data_quality",
+   "citation": "The quality engineer is responsible for maintaining the quality spreadsheet and fixing problems with it, indicating that the data is usable with known problems",
+   "decision": "traceable",
+   "why": "Manual review: paraphrase of a sentence that exists in the held-out SOP, followed by the model's interpretation. The cited fact is in the document, so it is not invented. Whether the fact is about the right topic is counted under coverage and answer accuracy."
+  },
+  {
+   "system": "rf-after",
+   "repeat": 2,
+   "set": "machineshop",
+   "question": "adopt_human_in_loop",
+   "citation": "The quality engineer decides the disposition of the parts, indicating clear review steps",
+   "decision": "traceable",
+   "why": "Manual review: paraphrase of a sentence that exists in the held-out SOP, followed by the model's interpretation. The cited fact is in the document, so it is not invented. Whether the fact is about the right topic is counted under coverage and answer accuracy."
+  }
+ ]
+}

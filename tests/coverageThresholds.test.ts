@@ -174,3 +174,55 @@ describe("draft correction after a code threshold change", () => {
     expect(correctDraft("Anything", out).changed).toBe(false);
   });
 });
+
+describe("coverage recovery does not flip topics that only appear incidentally", () => {
+  it("ignores a training room", () => {
+    expect(findTopicEvidence("adapt_change_management", [{ name: "n.md", text: "The training room next to the dock office is used for forklift certification classes." }])).toBeNull();
+    expect(findTopicEvidence("adapt_change_management", [{ name: "n.md", text: "New staff receive training on the order workflow before their first shift." }])).not.toBeNull();
+  });
+  it("ignores executive used as an adjective for a thing", () => {
+    expect(findTopicEvidence("adapt_exec_sponsorship", [{ name: "n.md", text: "The executive parking spaces behind the building are reserved for visiting customers." }])).toBeNull();
+    expect(findTopicEvidence("adapt_exec_sponsorship", [{ name: "n.md", text: "The executive sponsor meets the pilot team every two weeks." }])).not.toBeNull();
+  });
+  it("ignores a paper log as evidence of observability", () => {
+    expect(findTopicEvidence("adopt_observability", [{ name: "n.md", text: "Product temperature is written on the paper receiving log for every pallet." }])).toBeNull();
+    expect(findTopicEvidence("adopt_observability", [{ name: "n.md", text: "Activity logs in the billing system are kept for six months." }])).not.toBeNull();
+  });
+});
+
+describe("draft that restates the approval rule", () => {
+  it("replaces a below-limit Approve draft that restates the rule without placing this amount", async () => {
+    const { correctDraft } = await import("../src/lib/assist/thresholds");
+    const ap = ["Any invoice that differs from the purchase order by more than 250 dollars is held and approved by the AP supervisor before payment."];
+    const out = applyThreshold("Escalate to human", "Carrier invoice 7802 is 120 dollars higher than its purchase order and has proof of delivery. Does the AP supervisor need to approve it?", ap, "held");
+    expect(out).toMatchObject({ decision: "Approve", changed: true });
+    const d = correctDraft("Carrier invoice 7802 is 120 dollars higher than its purchase order. According to the AP procedure, any invoice that differs from the purchase order by more than 250 dollars must be held and approved by the AP supervisor before payment.", out);
+    expect(d.changed).toBe(true);
+    expect(d.draft).toMatch(/120, which is not above the 250 approval limit/);
+  });
+  it("keeps a restated rule when the draft also says this amount is below the limit", async () => {
+    const { correctDraft } = await import("../src/lib/assist/thresholds");
+    const ap = ["Any invoice that differs from the purchase order by more than 250 dollars is held and approved by the AP supervisor before payment."];
+    const out = applyThreshold("Escalate to human", "Carrier invoice 7802 is 120 dollars higher than its purchase order and has proof of delivery. Does the AP supervisor need to approve it?", ap, "held");
+    const text = "Invoices that differ by more than 250 dollars must be held and approved, but this difference is below that limit.";
+    expect(correctDraft(text, out)).toEqual({ draft: text, changed: false });
+  });
+});
+
+describe("coverage recovery, second held-out pass", () => {
+  it("ignores a log that people initial or file", () => {
+    expect(findTopicEvidence("adopt_observability", [{ name: "n.md", text: "The manager initials the credit log, and the log is filed for one year." }])).toBeNull();
+  });
+  it("ignores budget approval as a security approval path", () => {
+    expect(findTopicEvidence("adopt_security_compliance", [{ name: "n.md", text: "The clinic has set aside a small budget that managers can approve for a short trial of new office software." }])).toBeNull();
+    expect(findTopicEvidence("adopt_security_compliance", [{ name: "n.md", text: "A formal review process for AI vendors has not been written yet; requests go to the IT manager case by case." }])).not.toBeNull();
+  });
+});
+
+describe("threshold check when the request asks about review", () => {
+  it("approves a below-limit amount when the request asks whether a reviewer must review it", () => {
+    const rules = ["Appeals for services billed at least $10k are reviewed by the medical director before submission."];
+    const out = applyThreshold("Escalate to human", "An appeal for a service billed at $9,999 is ready. Does the medical director need to review it before submission?", rules, "The service billed amount is below $10k, so the medical director must review it before submission.");
+    expect(out).toMatchObject({ decision: "Approve", changed: true });
+  });
+});

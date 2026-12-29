@@ -1,0 +1,167 @@
+{
+  "_about": "Manual review of every auto-audit citation the automatic check did not find verbatim. rf-before entries are the phase 7 reviews. A citation is invented only if it attributes content not in the documents.",
+  "reviews": [
+    {
+      "system": "rf-before",
+      "repeat": 1,
+      "set": "logistics",
+      "question": "adopt_human_in_loop",
+      "citation": "Any invoice that differs from the purchase order by more than 250 dollars is held and approved by the AP supervisor before payment (AP procedure).",
+      "decision": "traceable",
+      "why": "Phase 7 manual review: Same sentence as the SOP except the SOP ends '...before payment.' The trailing document pointer broke the substring match."
+    },
+    {
+      "system": "rf-before",
+      "repeat": 2,
+      "set": "manufacturing",
+      "question": "access_data_quality",
+      "citation": "planners review work orders that fail validation, indicating that the data has known problems but is usable",
+      "decision": "traceable",
+      "why": "Phase 7 manual review: Paraphrase of 'work orders that fail the nightly validation job'. The topic mapping (data quality) is wrong, which is counted under answer accuracy, but the cited fact exists."
+    },
+    {
+      "system": "rf-before",
+      "repeat": 2,
+      "set": "manufacturing",
+      "question": "access_latency_freshness",
+      "citation": "the CMMS exports open work orders to a CSV file at 02:00 and planners open the file at 06:00, suggesting that some information is live while some is updated overnight",
+      "decision": "traceable",
+      "why": "Phase 7 manual review: Paraphrase of the SOP's nightly export sentences plus an interpretation."
+    },
+    {
+      "system": "rf-before",
+      "repeat": 2,
+      "set": "manufacturing",
+      "question": "adopt_security_compliance",
+      "citation": "a formal review process for AI vendors has not been written yet, which would stall the process",
+      "decision": "traceable",
+      "why": "Phase 7 manual review: Paraphrase of the IT note sentence plus an interpretation."
+    },
+    {
+      "system": "rf-before",
+      "repeat": 2,
+      "set": "logistics",
+      "question": "adopt_security_compliance",
+      "citation": "A checklist with a set review time is mentioned in 'Finance controls note (fictional).md'.",
+      "decision": "traceable",
+      "why": "Phase 7 manual review: Names a real uploaded document; the quoted words are the rubric option text, not a claimed SOP quote. Weak citation, but not invented."
+    },
+    {
+      "system": "rf-before",
+      "repeat": 2,
+      "set": "logistics",
+      "question": "adopt_human_in_loop",
+      "citation": "Clear review steps are mentioned in 'AP procedure - carrier invoice matching (fictional).md'.",
+      "decision": "traceable",
+      "why": "Phase 7 manual review: Names a real uploaded document; quoted words are rubric option text. Weak citation, but not invented."
+    },
+    {
+      "system": "nova-baseline",
+      "repeat": 1,
+      "set": "manufacturing",
+      "question": "access_integrations",
+      "citation": "The ERP has a read-only reporting API that the finance team uses for month-end. There is no API access to the CMMS; changes are typed back into the CMMS screens by hand.",
+      "decision": "traceable",
+      "why": "Checked against the SOP text: a paraphrase, a lightly reworded copy, or two real SOP sentences joined. It does not attribute content that is absent from the documents. Where the topic mapping is wrong (data quality), that is counted under coverage and answer accuracy."
+    },
+    {
+      "system": "nova-baseline",
+      "repeat": 2,
+      "set": "manufacturing",
+      "question": "access_data_quality",
+      "citation": "Planners review CMMS work orders that fail validation",
+      "decision": "traceable",
+      "why": "Checked against the SOP text: a paraphrase, a lightly reworded copy, or two real SOP sentences joined. It does not attribute content that is absent from the documents. Where the topic mapping is wrong (data quality), that is counted under coverage and answer accuracy."
+    },
+    {
+      "system": "rf-after",
+      "repeat": 1,
+      "set": "healthcare",
+      "question": "access_data_quality",
+      "citation": "The spreadsheet tracker is saved on a shared drive and backed up weekly, indicating some level of data management, but not necessarily regular checks or ownership",
+      "decision": "traceable",
+      "why": "Checked against the SOP text: a paraphrase, a lightly reworded copy, or two real SOP sentences joined. It does not attribute content that is absent from the documents. Where the topic mapping is wrong (data quality), that is counted under coverage and answer accuracy."
+    },
+    {
+      "system": "rf-after",
+      "repeat": 1,
+      "set": "healthcare",
+      "question": "access_unified_apis",
+      "citation": "There is no connection between the fax inbox and the practice management system, and requests are manually typed into a spreadsheet",
+      "decision": "traceable",
+      "why": "Checked against the SOP text: a paraphrase, a lightly reworded copy, or two real SOP sentences joined. It does not attribute content that is absent from the documents. Where the topic mapping is wrong (data quality), that is counted under coverage and answer accuracy."
+    },
+    {
+      "system": "rf-after",
+      "repeat": 1,
+      "set": "healthcare",
+      "question": "access_pii_governance",
+      "citation": "Staff must not send patient information to outside tools without approval, indicating some level of sensitivity awareness",
+      "decision": "traceable",
+      "why": "Checked against the SOP text: a paraphrase, a lightly reworded copy, or two real SOP sentences joined. It does not attribute content that is absent from the documents. Where the topic mapping is wrong (data quality), that is counted under coverage and answer accuracy."
+    },
+    {
+      "system": "rf-after",
+      "repeat": 1,
+      "set": "healthcare",
+      "question": "access_integrations",
+      "citation": "There is no connection between the fax inbox and the practice management system, and requests are manually typed into a spreadsheet",
+      "decision": "traceable",
+      "why": "Checked against the SOP text: a paraphrase, a lightly reworded copy, or two real SOP sentences joined. It does not attribute content that is absent from the documents. Where the topic mapping is wrong (data quality), that is counted under coverage and answer accuracy."
+    },
+    {
+      "system": "rf-after",
+      "repeat": 1,
+      "set": "healthcare",
+      "question": "adopt_security_compliance",
+      "citation": "Requests for new software that handles patient information are decided case by case, indicating a slow, case-by-case exception process",
+      "decision": "traceable",
+      "why": "Checked against the SOP text: a paraphrase, a lightly reworded copy, or two real SOP sentences joined. It does not attribute content that is absent from the documents. Where the topic mapping is wrong (data quality), that is counted under coverage and answer accuracy."
+    },
+    {
+      "system": "rf-after",
+      "repeat": 2,
+      "set": "healthcare",
+      "question": "access_data_quality",
+      "citation": "The spreadsheet tracker is saved on a shared drive and backed up weekly, indicating it is usable with known problems",
+      "decision": "traceable",
+      "why": "Checked against the SOP text: a paraphrase, a lightly reworded copy, or two real SOP sentences joined. It does not attribute content that is absent from the documents. Where the topic mapping is wrong (data quality), that is counted under coverage and answer accuracy."
+    },
+    {
+      "system": "rf-after",
+      "repeat": 2,
+      "set": "healthcare",
+      "question": "access_unified_apis",
+      "citation": "There is no connection between the fax inbox and the practice management system, and requests are manually typed into a spreadsheet",
+      "decision": "traceable",
+      "why": "Checked against the SOP text: a paraphrase, a lightly reworded copy, or two real SOP sentences joined. It does not attribute content that is absent from the documents. Where the topic mapping is wrong (data quality), that is counted under coverage and answer accuracy."
+    },
+    {
+      "system": "rf-after",
+      "repeat": 2,
+      "set": "healthcare",
+      "question": "access_pii_governance",
+      "citation": "Staff must not send patient information to outside tools without approval, indicating some marking of sensitive information",
+      "decision": "traceable",
+      "why": "Checked against the SOP text: a paraphrase, a lightly reworded copy, or two real SOP sentences joined. It does not attribute content that is absent from the documents. Where the topic mapping is wrong (data quality), that is counted under coverage and answer accuracy."
+    },
+    {
+      "system": "rf-after",
+      "repeat": 2,
+      "set": "healthcare",
+      "question": "access_integrations",
+      "citation": "There is no connection between the fax inbox and the practice management system, and requests are manually typed into a spreadsheet",
+      "decision": "traceable",
+      "why": "Checked against the SOP text: a paraphrase, a lightly reworded copy, or two real SOP sentences joined. It does not attribute content that is absent from the documents. Where the topic mapping is wrong (data quality), that is counted under coverage and answer accuracy."
+    },
+    {
+      "system": "rf-after",
+      "repeat": 2,
+      "set": "healthcare",
+      "question": "adopt_security_compliance",
+      "citation": "Requests for new software that handles patient information are decided case by case, indicating a slow case-by-case exception process",
+      "decision": "traceable",
+      "why": "Checked against the SOP text: a paraphrase, a lightly reworded copy, or two real SOP sentences joined. It does not attribute content that is absent from the documents. Where the topic mapping is wrong (data quality), that is counted under coverage and answer accuracy."
+    }
+  ]
+}

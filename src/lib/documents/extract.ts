@@ -10,9 +10,9 @@
  */
 
 export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
-export const TEXTRACT_DAILY_PAGE_LIMIT = 5;
-/** App-wide cap: Textract pages per rolling 30 days. 25 x $0.0015 = $0.0375 at most. */
-export const TEXTRACT_GLOBAL_PAGE_LIMIT = 25;
+export const TEXTRACT_DAILY_PAGE_LIMIT = 20;
+/** App-wide cap: Textract pages per rolling 30 days. 1,000 x $0.0015 = $1.50 at most. */
+export const TEXTRACT_GLOBAL_PAGE_LIMIT = 1000;
 export const TEXTRACT_GLOBAL_WINDOW_DAYS = 30;
 /** us-east-1 synchronous DetectDocumentText, first 1M pages/month: $1.50 per 1,000 pages (AWS Price List API). */
 export const TEXTRACT_USD_PER_PAGE = 0.0015;

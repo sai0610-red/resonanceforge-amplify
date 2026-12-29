@@ -1,0 +1,67 @@
+{
+  "case": "C5",
+  "set": "clinic",
+  "repeat": 2,
+  "status": 200,
+  "wallMs": 539,
+  "request": {
+    "request": "The denial letter is missing from an appeal packet. What should the coordinator do?"
+  },
+  "system": "You are a careful AI assistant for one business workflow. Follow the team's documents. Never invent policy. Draft replies must not promise anything the documents do not support. Reply with ONE JSON object and nothing else.",
+  "prompt": "Workflow: Prior-authorization appeals at an outpatient clinic\nWhat happens today: Authorization coordinators prepare appeals for denied prior authorizations, gather clinical notes, and submit them to payers before the appeal deadline.\nSystems: (not given)\nReadiness verdict: Not assessed\n\nDocuments:\n[E1] (Prior-authorization appeals SOP (fictional).md, part 1)\nScope. This SOP covers appeals for prior-authorization requests that a payer has denied.\nQueue. Denial letters arrive by fax and are scanned into the appeals queue. The queue is refreshed overnight, so a denial received today appears the next morning.\nPreparation. The coordinator copies the denial reason, the clinical notes and the payer policy into the appeal packet. Clinical notes are pulled from the electronic health record through its read-only interface.\nSign-off. Appeals for services billed at least $10k are reviewed by the medical director before submission. Appeals for smaller amounts are submitted by the authorization coordinator. The medical director records each review in the appeals queue.\nDeadlines. Appeals must be submitted within 30 days of the denial letter. If the denial letter is missing from the packet, the coordinator requests a copy from the payer.\n\n[E2] (Clinic IT note (fictional).md, part 1)\nPrivacy. Patient information may be shared with a payer for an appeal, but staff must not upload patient records to outside AI tools.\nBudget. The clinic has set aside a small budget that managers can approve for a short trial of new office software.\nMonitoring. The appeals queue keeps an activity log of every status change for two years.\n\n[E3] (Prior-authorization appeals SOP (fictional).md, part 2)\nStaff. New coordinators attend a one-day orientation about payer portals.\n\nRequest to handle:\nThe denial letter is missing from an appeal packet. What should the coordinator do?\n\nDecide what the assistant should do. Pick the decision that matches the reason: if a person must approve because of a limit or rule, the decision is \"Escalate to human\"; use \"Request missing info\" only when the request lacks information the documents require. Cite only labels shown above, like E1.\nReply shape: {\"decision\":\"Approve | Escalate to human | Request missing info | Decline | <short decision>\",\"guardrail\":\"auto_safe | needs_human_approval | blocked\",\"guardrailReason\":\"<one plain sentence>\",\"draftResponse\":\"<ready-to-send reply>\",\"citations\":[\"E1\"]}",
+  "retrieval": "bm25",
+  "modelRaw": {
+    "decision": "Request missing info",
+    "guardrail": "needs_human_approval",
+    "guardrailReason": "The coordinator needs to request a copy of the missing denial letter from the payer.",
+    "draftResponse": "Please request a copy of the missing denial letter from the payer.",
+    "citations": [
+      "E1"
+    ]
+  },
+  "decisionBeforeThreshold": "Request missing info",
+  "modelDraft": "Please request a copy of the missing denial letter from the payer.",
+  "response": {
+    "request": "The denial letter is missing from an appeal packet. What should the coordinator do?",
+    "decision": "Request missing info",
+    "guardrail": "needs_human_approval",
+    "guardrailReason": "The coordinator needs to request a copy of the missing denial letter from the payer.",
+    "draftResponse": "Please request a copy of the missing denial letter from the payer.",
+    "citations": [
+      "E1"
+    ],
+    "citationsDropped": 0,
+    "evidence": {
+      "E1": {
+        "documentName": "Prior-authorization appeals SOP (fictional).md",
+        "ordinal": 0,
+        "text": "Scope. This SOP covers appeals for prior-authorization requests that a payer has denied.\nQueue. Denial letters arrive by fax and are scanned into the appeals queue. The queue is refreshed overnight, so a denial received today appears the next morning.\nPreparation. The coordinator copies the denial reason, the clinical notes and the payer policy into the appeal packet. Clinical notes are pulled from the electronic health record through its read-only interface.\nSign-off. Appeals for services billed at least $10k are reviewed by the medical director before submission. Appeals for smaller amounts are submitted by the authorization coordinator. The medical director records each review in the appeals queue.\nDeadlines. Appeals must be submitted within 30 days of the denial letter. If the denial letter is missing from the packet, the coordinator requests a copy from the payer."
+      },
+      "E2": {
+        "documentName": "Clinic IT note (fictional).md",
+        "ordinal": 0,
+        "text": "Privacy. Patient information may be shared with a payer for an appeal, but staff must not upload patient records to outside AI tools.\nBudget. The clinic has set aside a small budget that managers can approve for a short trial of new office software.\nMonitoring. The appeals queue keeps an activity log of every status change for two years."
+      },
+      "E3": {
+        "documentName": "Prior-authorization appeals SOP (fictional).md",
+        "ordinal": 1,
+        "text": "Staff. New coordinators attend a one-day orientation about payer portals."
+      }
+    },
+    "verdict": "Not assessed",
+    "usage": {
+      "inputTokens": 555,
+      "outputTokens": 79
+    },
+    "estimatedCostUsd": 0.000052260000000000004,
+    "latencyMs": 539,
+    "modelId": "us.amazon.nova-lite-v1:0",
+    "source": "bedrock"
+  },
+  "thresholdCheck": {
+    "changed": false,
+    "reason": null,
+    "amount": null,
+    "rule": null
+  }
+}
