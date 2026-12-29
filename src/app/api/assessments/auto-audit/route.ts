@@ -2,6 +2,7 @@ import { costOf, priceTableFromEnv } from "@/lib/agents/ledger";
 import { QUESTIONS } from "@/lib/rubric";
 import { callAssistModel } from "@/lib/assist/model";
 import { AutoAuditModelSchema, normalizeAutoAudit } from "@/lib/assist/schemas";
+import { modelAnswerMap, recoverCoverage } from "@/lib/assist/coverage";
 import { bearer, isMember, jsonError, quotaMessage, reserveAssist, settleAssist, UUID } from "@/lib/assist/server";
 import { userClient } from "@/lib/server/backendStore";
 
@@ -50,10 +51,12 @@ ${docText}
 For each of the 15 questions, decide whether the documents say something about that specific topic.
 - If they do, set covered=true, choose the option (1 to 5) best supported by the documents, and give a one-sentence reason that quotes or points to the exact words in the document, naming the document. Direct evidence includes explicit negative evidence: if a document says a capability is missing, for example "there is no API access", "we do not have dashboards" or "no formal vendor review exists", that IS evidence about the topic, so set covered=true and give the low score that matches.
 - Set covered=false ONLY when the documents say nothing at all about the topic. Then use answer=2 and reason="Not covered by the documents." Never guess a higher answer for a topic the documents do not mention.
-Read every document fully before answering. A short note can still answer a question: for example, "we do not have dashboards" is about monitoring and dashboards (observability), and "logs are kept for 14 days" is about logging. Keep topics apart: security review is about approving tools, vendors and access; data governance is about rules for personal, customer or employee data and who may use it. Do not use a fact about one topic as the reason for a different topic.
+A topic is covered when the documents describe how the work is done, even if they do not use the question's words: exports, CSV files, downloads, portals or reporting connections, and typing or copying by hand, are about system connections (APIs) and tool integrations; when files are exported, downloaded or refreshed (overnight, each morning, at a clock time) is about data freshness; logs, dashboards and monitoring are about observability; approvals, supervisors, review folders and sign-off are about human review. Read every document fully before answering. A short note can still answer a question: for example, "we do not have dashboards" is about monitoring and dashboards (observability), and "logs are kept for 14 days" is about logging. Keep topics apart: security review is about approving tools, vendors and access; data governance is about rules for personal, customer or employee data and who may use it. Do not use a fact about one topic as the reason for a different topic.
 Reply shape: {"answers":[{"id":"<question id>","covered":true|false,"answer":<1-5>,"reason":"<one sentence>"}]}`;
     const res = await callAssistModel({ system, prompt, schema: AutoAuditModelSchema, maxOutputTokens: 2000 });
-    const answers = normalizeAutoAudit(res.data);
+    // Code checks coverage: a question the model marked not covered is restored when the documents
+    // contain a sentence about that topic.
+    const answers = recoverCoverage(normalizeAutoAudit(res.data), docs, modelAnswerMap(res.data));
     await settleAssist(client, reservation, true);
     return Response.json({
       answers,
