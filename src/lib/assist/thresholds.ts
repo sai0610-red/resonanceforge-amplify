@@ -173,7 +173,7 @@ export function correctDraft(draft: string, outcome: ThresholdOutcome): { draft:
   const amount = fmt(outcome.amount);
   const strict = !outcome.rule.inclusive;
   if (outcome.decision === "Approve") {
-    const claimsApproval = /\b(?:requires?|needs?)\b[^.]*\bapprov|\bmust be approved\b|\bexceeds?\b|\bplease (?:ensure|proceed)[^.]*approv|\bnecessary approval\b|\bapproval (?:is|will be) (?:required|needed)\b/i.test(draft)
+    const claimsApproval = /\b(?:requires?|needs?)\b[^.]*\bapprov|\bmust be approved\b|\bmust approve\b|\bneeds? (?:a |the )?(?:\w+ )?approval\b|\bexceeds?\b|\bplease (?:ensure|proceed)[^.]*approv|\bnecessary approval\b|\bapproval (?:is|will be) (?:required|needed)\b/i.test(draft)
       && !/\b(?:does not|doesn't|do not|not|no)\b[^.]*\b(?:require|need)[^.]*approv/i.test(draft);
     if (!claimsApproval) return { draft, changed: false };
     return { draft: "The amount in this request is " + amount + ", which is " + (strict ? "not above" : "below") + " the " + limit + " approval limit in the documents, so this limit does not require approval.", changed: true };

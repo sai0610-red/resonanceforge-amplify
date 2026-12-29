@@ -155,6 +155,13 @@ describe("draft correction after a code threshold change", () => {
     expect(d.changed).toBe(true);
     expect(d.draft).toMatch(/120, which is not above the 250 approval limit/);
   });
+  it("replaces a draft that says a supervisor must approve a below-limit amount", async () => {
+    const { correctDraft } = await import("../src/lib/assist/thresholds");
+    const wo = ["A maintenance supervisor approves every work order above 5,000 dollars in parts before release."];
+    const out = applyThreshold("Escalate to human", "Work order WO-2325 needs 1,200 dollars in parts. Does a maintenance supervisor have to approve it before release?", wo);
+    const d = correctDraft("According to SOP-114, a maintenance supervisor must approve work orders costing over 5,000 dollars in parts before release.", out);
+    expect(d.changed).toBe(true);
+  });
   it("keeps a draft that already says no approval is needed", async () => {
     const { correctDraft } = await import("../src/lib/assist/thresholds");
     const out = applyThreshold("Escalate to human", req, ap, "exceeds 250");
