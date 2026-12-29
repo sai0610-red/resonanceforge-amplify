@@ -1,6 +1,6 @@
 import { demoGuardrailBundle, DEMO_GUARDRAIL_BUNDLES } from "@/lib/guardrail/demoPacks";
 
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
 /** Prebuilt Guardrail Pack for a demo template. Computed by the same code path; no model call. */
 export async function GET(request: Request) {

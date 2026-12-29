@@ -2,7 +2,7 @@ import { demoGuardrailBundle } from "@/lib/guardrail/demoPacks";
 import { evaluateAction } from "@/lib/guardrail/evaluate";
 import type { ProposedAction } from "@/lib/guardrail/types";
 
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
 /** Evaluate a structured demo action against a prebuilt pack. Code only, no model call. */
 export async function POST(request: Request) {
