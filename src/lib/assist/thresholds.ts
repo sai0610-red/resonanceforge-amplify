@@ -47,15 +47,16 @@ function sentences(text: string): string[] {
   return text.replace(/\r\n/g, "\n").split(/\n+|(?<=[.!?])\s+(?=[A-Z"'(])/).map((s) => s.replace(/\s+/g, " ").trim()).filter(Boolean);
 }
 
-const APPROVAL = /\b(?:approv\w*|sign(?:s|ed)?[- ]?off|authori[sz]\w*|held|hold|escalat\w*|supervisor|manager|director)\b/i;
+const APPROVAL = /\b(?:approv\w*|sign(?:s|ed)?[- ]?off|authori[sz]\w*|held|hold|escalat\w*|supervisor|manager|director|may|can|released by|receiver|inspector)\b/i;
 const ABOVE_STRICT = /\b(?:above|over|more than|greater than|exceed(?:s|ing)?|higher than|larger than|in excess of)\b/i;
 const ABOVE_INCL = /\b(?:or more|or above|or greater|or higher|at least|and above|and over)\b|>=|≥/i;
 const BELOW = /\b(?:below|under|less than|up to|within|smaller than|lower than|or less|no more than)\b|<=|≤/i;
 
 /**
  * Approval limits stated in the documents, e.g. "approves every work order above 5,000 dollars",
- * "differs from the purchase order by more than $250", "amounts of $1,000 or more need approval".
- * Only sentences about approval, holding or escalation count.
+ * "differs from the purchase order by more than $250", "amounts of $1,000 or more need approval",
+ * "up to USD 2,500", "exceeding USD 2,500", "at least $10k", "$10k".
+ * Only sentences about approval, holding, permission ceilings or escalation count.
  */
 export function parseThresholdRules(docs: readonly string[]): ThresholdRule[] {
   const rules: ThresholdRule[] = [];
@@ -70,7 +71,11 @@ export function parseThresholdRules(docs: readonly string[]): ThresholdRule[] {
         let inclusive: boolean | null = null;
         if (ABOVE_INCL.test(before) || ABOVE_INCL.test(after)) inclusive = true;
         else if (ABOVE_STRICT.test(before)) inclusive = false;
-        else if (BELOW.test(before) || BELOW.test(after)) continue;
+        else if (BELOW.test(before) || BELOW.test(after)) {
+          // "up to USD 2,500", "or less", "no more than": permission-style ceiling.
+          // Escalate when the amount is above the ceiling (strict trigger at the limit).
+          inclusive = false;
+        }
         if (inclusive === null) continue;
         rules.push({ limit, inclusive, context: s.toLowerCase(), sentence: s });
       }

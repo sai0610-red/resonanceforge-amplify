@@ -168,3 +168,52 @@ describe("database: Textract quota and extraction metadata", () => {
     await expect(as("carol", "insert into public.evidence_documents (assessment_id, org_id, name, char_count, extractor) values ($1, $2, 'x', 8, 'made-up')", [asmA, orgA])).rejects.toThrow(/check constraint/);
   });
 });
+
+
+describe("database: guardrail pack tenant isolation", () => {
+  let orgA = "", orgB = "", asmA = "", packA = "";
+
+  it("sets up two workspaces for guardrail checks", async () => {
+    orgA = (await as<{ id: string }>("erin", "select public.create_workspace('Erin Co') as id"))[0].id;
+    orgB = (await as<{ id: string }>("frank", "select public.create_workspace('Frank Co') as id"))[0].id;
+    asmA = (await as<{ id: string }>("erin", "insert into public.assessments (org_id, workflow_name, answers) values ($1, 'Guardrail', '{}') returning id", [orgA]))[0].id;
+    expect(orgB).toBeTruthy();
+  });
+
+  it("lets a member insert a pack and rules, and hides them from another workspace", async () => {
+    packA = (await as<{ id: string }>("erin",
+      "insert into public.guardrail_packs (org_id, assessment_id, version, status, source_hash, pack_hash) values ($1, $2, 1, 'draft', 's', 'p') returning id",
+      [orgA, asmA]))[0].id;
+    await as("erin",
+      "insert into public.guardrail_rules (org_id, pack_id, rule_key, type, params, effect, source_sentence, document_name, extracted_by, review_status) values ($1, $2, 'rk1', 'amount_threshold', '{}'::jsonb, 'Needs approval', 'A supervisor approves orders above 100 dollars.', 'sop.md', 'parser', 'proposed')",
+      [orgA, packA]);
+    await as("erin",
+      "insert into public.guardrail_tests (org_id, pack_id, rule_key, name, action, expected, origin) values ($1, $2, 'rk1', 'under', '{}'::jsonb, 'Allow', 'generated')",
+      [orgA, packA]);
+    await as("erin",
+      "insert into public.guardrail_checks (org_id, pack_id, proposed_by, action, final_decision, fired) values ($1, $2, 'sandbox', '{}'::jsonb, 'Allow', '[]'::jsonb)",
+      [orgA, packA]);
+
+    expect(await as("erin", "select id from public.guardrail_packs")).toHaveLength(1);
+    expect(await as("erin", "select id from public.guardrail_rules")).toHaveLength(1);
+    expect(await as("erin", "select id from public.guardrail_tests")).toHaveLength(1);
+    expect(await as("erin", "select id from public.guardrail_checks")).toHaveLength(1);
+
+    expect(await as("frank", "select id from public.guardrail_packs")).toEqual([]);
+    expect(await as("frank", "select id from public.guardrail_rules")).toEqual([]);
+    expect(await as("frank", "select id from public.guardrail_tests")).toEqual([]);
+    expect(await as("frank", "select id from public.guardrail_checks")).toEqual([]);
+  });
+
+  it("refuses writes from another workspace and from anon", async () => {
+    await expect(as("frank",
+      "insert into public.guardrail_packs (org_id, assessment_id, version, status, source_hash, pack_hash) values ($1, $2, 2, 'draft', 's', 'p')",
+      [orgA, asmA])).rejects.toThrow();
+    await expect(as(null,
+      "insert into public.guardrail_packs (org_id, assessment_id, version, status, source_hash, pack_hash) values ($1, $2, 3, 'draft', 's', 'p')",
+      [orgA, asmA])).rejects.toThrow();
+    await expect(as("frank",
+      "insert into public.guardrail_rules (org_id, pack_id, rule_key, type, params, effect, source_sentence, document_name, extracted_by, review_status) values ($1, $2, 'rk2', 'prohibition', '{}'::jsonb, 'Block', 'x', 'sop.md', 'parser', 'proposed')",
+      [orgA, packA])).rejects.toThrow();
+  });
+});

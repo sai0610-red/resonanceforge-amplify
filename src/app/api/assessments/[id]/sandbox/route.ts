@@ -5,6 +5,8 @@ import { bearer, evidenceBlock, jsonError, keepCitations, loadAssessment, quotaM
 import { alignDecision } from "@/lib/assist/cleanup";
 import { applyThreshold, correctDraft } from "@/lib/assist/thresholds";
 import { userClient } from "@/lib/server/backendStore";
+import { loadPack, evaluateAction } from "@/lib/guardrail/store";
+import { mergeWithSandbox } from "@/lib/guardrail/evaluate";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -44,10 +46,31 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const ruleTexts = allChunks.error || !allChunks.data?.length ? hits.map((h) => h.text) : (allChunks.data as { text: string }[]).map((c) => c.text);
     const threshold = applyThreshold(aligned, userRequest, ruleTexts, res.data.guardrailReason ?? "");
     const g = enforceGuardrail(normalizeGuardrail(res.data.guardrail), verdict);
+    // If a confirmed Guardrail Pack exists, it may make the decision stricter, never looser.
+    let decision = threshold.decision;
+    let guardrailPack: { decision: string; firedRules: unknown; packVersion: number; packHash: string } | undefined;
+    try {
+      const loaded = await loadPack(client, id);
+      if (loaded && loaded.pack.status === "confirmed") {
+        const packResult = evaluateAction(loaded.pack, {
+          action: userRequest,
+          proposedBy: "sandbox",
+        });
+        const merged = mergeWithSandbox(decision, packResult);
+        decision = merged.decision;
+        guardrailPack = {
+          decision: packResult.decision,
+          firedRules: packResult.firedRules,
+          packVersion: packResult.packVersion,
+          packHash: packResult.packHash,
+        };
+      }
+    } catch { /* pack check is best-effort; sandbox still returns the threshold result */ }
+
     await settleAssist(client, reservation, true);
     return Response.json({
       request: userRequest,
-      decision: threshold.decision,
+      decision,
       guardrail: g.guardrail,
       guardrailReason: [threshold.changed ? threshold.reason : res.data.guardrailReason, threshold.changed ? res.data.guardrailReason : null, g.note].filter(Boolean).join(" "),
       draftResponse: correctDraft(res.data.draftResponse, threshold).draft,
@@ -61,6 +84,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       modelId: res.modelId,
       quota: { used: q.used, limit: q.limit },
       source: "bedrock",
+      ...(guardrailPack ? { guardrailPack } : {}),
     });
   } catch (err) {
     await settleAssist(client, reservation, false);
