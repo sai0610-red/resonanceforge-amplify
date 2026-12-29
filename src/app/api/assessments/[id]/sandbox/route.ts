@@ -3,7 +3,7 @@ import { callAssistModel } from "@/lib/assist/model";
 import { enforceGuardrail, normalizeGuardrail, SandboxModelSchema } from "@/lib/assist/schemas";
 import { bearer, evidenceBlock, jsonError, keepCitations, loadAssessment, quotaMessage, reserveAssist, retrieveEvidence, settleAssist, UUID } from "@/lib/assist/server";
 import { alignDecision } from "@/lib/assist/cleanup";
-import { applyThreshold } from "@/lib/assist/thresholds";
+import { applyThreshold, correctDraft } from "@/lib/assist/thresholds";
 import { userClient } from "@/lib/server/backendStore";
 
 export const dynamic = "force-dynamic";
@@ -50,7 +50,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       decision: threshold.decision,
       guardrail: g.guardrail,
       guardrailReason: [threshold.changed ? threshold.reason : res.data.guardrailReason, threshold.changed ? res.data.guardrailReason : null, g.note].filter(Boolean).join(" "),
-      draftResponse: res.data.draftResponse,
+      draftResponse: correctDraft(res.data.draftResponse, threshold).draft,
       citations: cites.kept,
       citationsDropped: cites.dropped,
       evidence: Object.fromEntries(hits.map((h) => [h.label, { documentName: h.documentName, ordinal: h.ordinal, text: h.text }])),

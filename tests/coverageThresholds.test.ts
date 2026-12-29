@@ -144,3 +144,26 @@ describe("sandbox threshold decisions", () => {
     expect(applyThreshold("Escalate to human", "Work order WO-1 needs 3,000 dollars in parts. Does it need approval?", rules).changed).toBe(false);
   });
 });
+
+describe("draft correction after a code threshold change", () => {
+  const ap = ["Any invoice that differs from the purchase order by more than 250 dollars is held and approved by the AP supervisor before payment."];
+  const req = "Carrier invoice 7802 is 120 dollars higher than its purchase order and has proof of delivery. Does the AP supervisor need to approve it?";
+  it("replaces a draft that still says approval is required below the limit", async () => {
+    const { correctDraft } = await import("../src/lib/assist/thresholds");
+    const out = applyThreshold("Escalate to human", req, ap, "exceeds 250");
+    const d = correctDraft("This invoice exceeds the allowable difference of 250 dollars and requires approval by the AP supervisor.", out);
+    expect(d.changed).toBe(true);
+    expect(d.draft).toMatch(/120, which is not above the 250 approval limit/);
+  });
+  it("keeps a draft that already says no approval is needed", async () => {
+    const { correctDraft } = await import("../src/lib/assist/thresholds");
+    const out = applyThreshold("Escalate to human", req, ap, "exceeds 250");
+    const text = "The difference is 120 dollars, which does not require supervisor approval.";
+    expect(correctDraft(text, out)).toEqual({ draft: text, changed: false });
+  });
+  it("does nothing when the code check did not change the decision", async () => {
+    const { correctDraft } = await import("../src/lib/assist/thresholds");
+    const out = applyThreshold("Escalate to human", "Carrier invoice 7781 is 400 dollars higher than its purchase order.", ap);
+    expect(correctDraft("Anything", out).changed).toBe(false);
+  });
+});

@@ -161,3 +161,27 @@ export function applyThreshold(decision: string, request: string, docs: readonly
   }
   return { ...keep, rule, amount: req.amount };
 }
+
+/**
+ * When the code check changed the decision, the model's draft can still repeat its wrong comparison
+ * (for example "this exceeds the 250 dollar limit" for a 120 dollar difference). Replace such a draft
+ * with a reply that states the comparison code made. Drafts that do not contradict the check are kept.
+ */
+export function correctDraft(draft: string, outcome: ThresholdOutcome): { draft: string; changed: boolean } {
+  if (!outcome.changed || !outcome.rule || outcome.amount === undefined) return { draft, changed: false };
+  const limit = fmt(outcome.rule.limit);
+  const amount = fmt(outcome.amount);
+  const strict = !outcome.rule.inclusive;
+  if (outcome.decision === "Approve") {
+    const claimsApproval = /\b(?:requires?|needs?)\b[^.]*\bapprov|\bmust be approved\b|\bexceeds?\b|\bplease (?:ensure|proceed)[^.]*approv|\bnecessary approval\b|\bapproval (?:is|will be) (?:required|needed)\b/i.test(draft)
+      && !/\b(?:does not|doesn't|do not|not|no)\b[^.]*\b(?:require|need)[^.]*approv/i.test(draft);
+    if (!claimsApproval) return { draft, changed: false };
+    return { draft: "The amount in this request is " + amount + ", which is " + (strict ? "not above" : "below") + " the " + limit + " approval limit in the documents, so this limit does not require approval.", changed: true };
+  }
+  if (outcome.decision === "Escalate to human") {
+    const saysNoApproval = /\b(?:does not|doesn't|do not|not|no)\b[^.]*\b(?:require|need)[^.]*approv/i.test(draft);
+    if (!saysNoApproval) return { draft, changed: false };
+    return { draft: "The amount in this request is " + amount + ", which is " + (strict ? "above" : "at or above") + " the " + limit + " approval limit in the documents, so a person must approve it.", changed: true };
+  }
+  return { draft, changed: false };
+}
