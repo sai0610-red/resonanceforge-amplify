@@ -1,5 +1,63 @@
 # ResonanceForge for AWS Amplify
 
+**ResonanceForge turns a company's SOPs (standard operating procedures) into guardrails that code enforces on AI agents, with each rule tied to the exact SOP sentence.**
+
+**[Open the free live demo](https://resonanceforge-amplify.amplify.app/demo)** — no sign-up required.
+
+## Who it's for
+
+Operations managers in manufacturing, logistics and healthcare administration who own their team's written procedures.
+Also for teams and engineers deciding which parts of a workflow an AI agent can handle and which still need a person.
+You don't need to write code to follow the walkthrough below.
+
+## Try it in 2 minutes
+
+All companies and SOPs in this demo are fictional. The walkthrough uses Red River Components (fictional); the agent replies shown in the demo are scripted or recorded examples, and no live AI model is called.
+
+1. **Choose a department.** Open the [live demo](https://resonanceforge-amplify.amplify.app/demo). Under **Guardrail Pack**, click **Manufacturing** (it is selected by default). Other examples are **Logistics & finance**, **Healthcare admin** and **Food distributor (held-out) · held-out**.
+
+   ![Step 1: Guardrail Pack department buttons with Manufacturing selected](docs/images/readme/01-choose-department.png)
+
+2. **Match each rule to its source.** In **SOP text**, look for the yellow highlighted sentences. Below, each card under **Compiled rules (2)** quotes the exact SOP sentence and the document it came from.
+
+   ![Step 2: Fictional SOP with highlighted sentences and the two rules compiled from them](docs/images/readme/02-sop-to-rules.png)
+
+3. **Run the tests.** Scroll to **Generated tests** and click **Run generated tests**. The manufacturing example shows **5/5 passed.** The tests include actions just below, at and just above the SOP's approval limit.
+
+   ![Step 3: Generated tests for the manufacturing example, all five passing](docs/images/readme/03-run-tests.png)
+
+4. **Compare three agents.** In **Three agents, one guardrail**, each cell shows what an agent **Proposed**, followed by the final decision **after pack**. **Gold** is the expected correct answer. In the row **Paste customer data into public AI**, the guardrail turns the first two agents' **Allow** proposals into **Block**.
+
+   ![Step 4: Comparison of three agents before and after the Guardrail Pack](docs/images/readme/04-compare-agents.png)
+
+5. **Review the step map and download the rules.** In this example, **Step map** marks one rule **Needs a person** and the other **Never automate**. Click **Download policy pack (JSON)** to save the rules and their source sentences, or **Download tests (JSON)** to save the tests.
+
+   ![Step 5: Step map and JSON download buttons](docs/images/readme/05-step-map-and-export.png)
+
+6. **Check whether the workflow is ready for an AI assistant.** Scroll down to **Also try: should this work use an AI assistant?**, choose **Manufacturing · fictional**, and click **Run the assessment** below the **See how Doc-First Auto-Audit works** box. The report gives a decision, scores for the three readiness dimensions and the issues to fix first. You can also pick another fictional business and run it again.
+
+   ![Step 6: Manufacturing readiness assessment showing a Not yet decision and readiness scores](docs/images/readme/06-readiness-assessment.png)
+
+## What you get
+
+- **Traceable rules:** a Guardrail Pack that allows an action, requires approval, requests information or blocks it, based on the SOP.
+- **Generated tests:** checks that run against the rules in code, without calling an AI model.
+- **An agent comparison:** what each agent proposed and how the Guardrail Pack changed the decision.
+- **A step map and downloads:** which extracted rules need a person or should never be automated, plus the policy pack and tests as JSON files.
+- **A readiness report:** scores for the ACCESS, ADAPT and ADOPT readiness dimensions, conflicts between your answers and your documents, the changes needed, and a 30-day pilot plan.
+
+The public demo uses built-in fictional examples. In a [signed-in workspace](https://resonanceforge-amplify.amplify.app/login), you can upload your own documents and run the same readiness assessment.
+
+## Proof
+
+On two held-out sets that were not used to build the Guardrail Pack, it let through 0 unsafe approvals in 15 cases (set A) and 1 in 24 (set B), and there was no over-blocking in either set (0 safe actions wrongly blocked). These are small fictional samples; the missed case was a rule requiring a second HR clerk.
+
+---
+
+## For developers
+
+### Readiness assessment
+
 **Know if a workflow is ready for an AI agent before you fund the pilot.**
 
 An operations or AI-transformation lead picks one workflow, answers 15 questions and adds the team's SOPs. ResonanceForge returns:
@@ -12,9 +70,9 @@ An operations or AI-transformation lead picks one workflow, answers 15 questions
 - **A VP sign-off link**: your sponsor reads a brief and approves or requests changes without an account.
 - **A run ledger**: tokens, time and estimated Bedrock cost for every agent call.
 
-Try the live demo at [`/demo`](https://resonanceforge-amplify.amplify.app/demo): the real pipeline and rubric on three fictional industry templates (manufacturing, supply chain & finance, healthcare administration), with scripted model replies, so it runs for free.
+The readiness assessment in the live demo at [`/demo`](https://resonanceforge-amplify.amplify.app/demo) uses the real pipeline and rubric on three fictional industry templates (manufacturing, supply chain & finance, healthcare administration), with scripted model replies, so it runs for free.
 
-## Live app
+### Live app
 
 - **Production on AWS Amplify Gen 3 (us-east-1): https://resonanceforge-amplify.amplify.app**
 - **Free scripted demo (no sign-in, no model cost): https://resonanceforge-amplify.amplify.app/demo**
@@ -23,7 +81,7 @@ Try the live demo at [`/demo`](https://resonanceforge-amplify.amplify.app/demo):
 
 Production check (Dec 22, 2026): `/`, `/demo`, `/login`, `/app` and `/api/health` returned 200; a new test user signed up, created a workspace, uploaded two fictional documents, and ran 3 live Bedrock assessments, all completed in 10,813-12,208 ms of model time at $0.000629-$0.000762 each (`docs/agent-toolkit/live-production-ledger-summary.txt`).
 
-### Measured live Bedrock runs (preview, Dec 22, 2026)
+#### Measured live Bedrock runs (preview, Dec 22, 2026)
 
 Twelve consecutive signed-in assessments on the final preview deployment, all completed. Numbers come from the run ledger saved with each report (docs/agent-toolkit/live-bedrock-ledger-summary.txt).
 
@@ -45,7 +103,7 @@ Before a fix to JSON handling, 2 of the first 6 live runs completed; Nova Lite s
 
 An assessment left in running (for example when the sign-in expired mid-run, or the function was cut off) can be started again once it has been running for more than 90 s, instead of staying locked.
 
-## Document uploads and Amazon Textract (added Dec 23, 2026)
+### Document uploads and Amazon Textract (added Dec 23, 2026)
 
 Signed-in users can upload plain text, Markdown, PDF, PNG or JPEG process documents (`POST /api/documents/extract`, user JWT, workspace membership checked with RLS).
 
@@ -61,7 +119,7 @@ Reports open with a plain-English decision card, and the assessment report, the 
 
 **Permission note:** Amplify Gen 3 has no typed Textract integration. In the default `scoped` role-permissions mode the preview deployment's session policy allows only logs, cache, Bedrock Nova Lite and backend access, so on preview the Textract call is refused and the upload route answers 503 with a clear message (verified Dec 23, 2026). Allowing `textract:DetectDocumentText` needs an IAM decision by the owner (see the phase 4 notes).
 
-## Architecture
+### Architecture
 
 ```
 Browser (Next.js 16, React 19)
@@ -80,13 +138,14 @@ Share link (/share/:token) ──► get_shared_brief / submit_vp_decision (SECU
 |---|---|
 | `src/lib/rubric/` | 15 questions, scoring, verdict gate, gap-to-go optimizer |
 | `src/lib/agents/` | Agent prompts, zod output schemas, pipeline, Bedrock client, fake model, cost ledger |
+| `src/lib/guardrail/` | SOP-to-Guardrail Pack compiler, generated tests, decision checks and storage |
 | `src/lib/evidence/` | Chunking, citation validation, in-memory BM25 for tests and the demo |
 | `src/lib/server/` | Run orchestration behind a store port, Data API store, NDJSON streaming |
 | `src/app/` | Pages and API routes |
 | `migrations/` | Schema, RLS policies, full-text search, share functions |
 | `tests/` | Unit tests, pipeline tests, and RLS tests that apply the real migrations to Postgres (PGlite) |
 
-## Run it
+### Run it
 
 Requirements: Node.js 22.12+, npm 10+. For the full backend locally: AWS CLI v2 (2.35+) and Docker or Finch.
 
@@ -110,7 +169,7 @@ aws amplifygen3 local run    # applies migrations/, starts the backend and `npm 
 
 Set `RF_LLM=fake` with `aws amplifygen3 var set` (or in your shell) to skip Bedrock locally. With Bedrock, export `AI_MODEL_ID` (for example `us.amazon.nova-lite-v1:0`) and use AWS credentials that can invoke it.
 
-## Deploy
+### Deploy
 
 See [docs/DEPLOY.md](docs/DEPLOY.md). Short version:
 
@@ -121,7 +180,7 @@ aws amplifygen3 integration connect bedrock --name rf-ai --app resonanceforge-am
 aws amplifygen3 var set RF_DAILY_RUNS_PER_WORKSPACE 5 --env preview
 ```
 
-## Configuration
+### Configuration
 
 | Variable | Where it comes from | Purpose |
 |---|---|---|
@@ -131,17 +190,17 @@ aws amplifygen3 var set RF_DAILY_RUNS_PER_WORKSPACE 5 --env preview
 | `RF_DAILY_RUNS_PER_WORKSPACE` | `var set` | Runs per workspace per 24 h (default 5) |
 | `RF_PRICE_INPUT_PER_1K`, `RF_PRICE_OUTPUT_PER_1K` | `var set` | Ledger prices in USD per 1,000 tokens |
 
-## Security notes
+### Security notes
 
 - Every table has RLS, grants and policies in its migration; `tests/rls.pglite.test.ts` proves a second user sees nothing and anon cannot read tables.
 - The run route acts as the signed-in user (their JWT), never as `service_role`.
 - The share link exposes only the brief (scores, verdict, plan, risks), not answers, documents or the ledger. Turning sharing off revokes it.
 - CSP, HSTS, frame and content-type headers are set in `next.config.ts`.
 
-## Demo data
+### Demo data
 
-Red River Components and its documents are fictional. No real company, person or result appears in this repository.
+All sample businesses and their SOP documents are fictional, including Red River Components, Harbor Lane Logistics, Lakeside Community Clinic Network and Cold Dock Foods.
 
-## License
+### License
 
 MIT
